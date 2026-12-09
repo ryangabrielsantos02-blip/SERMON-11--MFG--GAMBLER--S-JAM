@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://brtpvvdpkbniy"
+path="res://.godot/imported/Confirm 1.wav-3478d7917ff9ee63880f468419c78de1.sample"
+
+[deps]
+
+source_file="res://audio/Confirm 1.wav"
+dest_files=["res://.godot/imported/Confirm 1.wav-3478d7917ff9ee63880f468419c78de1.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://b5wb6mnpu18xc"
+path="res://.godot/imported/Jump 1.wav-2c5c6415cd7fade1e28344727bae3c3c.sample"
+
+[deps]
+
+source_file="res://audio/Jump 1.wav"
+dest_files=["res://.godot/imported/Jump 1.wav-2c5c6415cd7fade1e28344727bae3c3c.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

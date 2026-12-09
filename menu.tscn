@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://m2t6p1oxi5iv"]
+
+[ext_resource type="Script" uid="uid://c4mvqplqyb2a4" path="res://menu.gd" id="1_lti8b"]
+[ext_resource type="AudioStream" uid="uid://dkpof521skrru" path="res://audio/Three Red Hearts - Box Jump.ogg" id="2_ouk20"]
+
+[node name="Menu" type="Control" unique_id=1104350437]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_lti8b")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1077065145]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.105882354, 0.07058824, 0.0627451, 1)
+
+[node name="TitleLabel" type="Label" parent="." unique_id=1953248479]
+layout_mode = 0
+offset_top = 45.0
+offset_right = 640.0
+offset_bottom = 95.0
+theme_override_colors/font_color = Color(0.9882353, 0.81960785, 0.08627451, 1)
+theme_override_font_sizes/font_size = 82
+text = "SERMON LEVEL 11"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="." unique_id=1560318015]
+layout_mode = 0
+offset_top = 100.0
+offset_right = 640.0
+offset_bottom = 130.0
+theme_override_colors/font_color = Color(1, 0.972549, 0.90588236, 1)
+theme_override_font_sizes/font_size = 20
+text = "DODGE RED TSINELAS • PARRY GOLD [SPACE] • ESCAPE NANAY!"
+horizontal_alignment = 1
+
+[node name="NormalButton" type="Button" parent="." unique_id=1475490507]
+layout_mode = 0
+offset_left = 195.0
+offset_top = 165.0
+offset_right = 445.0
+offset_bottom = 207.0
+text = "[A] NORMAL MODE (10)"
+
+[node name="CrankedButton" type="Button" parent="." unique_id=867232522]
+layout_mode = 0
+offset_left = 195.0
+offset_top = 225.0
+offset_right = 445.0
+offset_bottom = 267.0
+theme_override_colors/font_color = Color(0.80784315, 0.06666667, 0.14901961, 1)
+text = "[B] CRANKED TO 11 MODE"
+
+[node name="MenuBGM" type="AudioStreamPlayer" parent="." unique_id=1937152124]
+stream = ExtResource("2_ouk20")
+autoplay = true

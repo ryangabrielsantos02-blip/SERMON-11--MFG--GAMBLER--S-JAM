@@ -1,0 +1,409 @@
+[gd_scene format=3 uid="uid://dc8ndk3bpw08l"]
+
+[ext_resource type="Script" uid="uid://qjhsa064abn4" path="res://main.gd" id="1_ig7tw"]
+[ext_resource type="AudioStream" uid="uid://b5wb6mnpu18xc" path="res://audio/Jump 1.wav" id="2_7mycd"]
+[ext_resource type="Texture2D" uid="uid://ctl27b6o52fhx" path="res://art/player/player_idle.png" id="2_efxa6"]
+[ext_resource type="Texture2D" uid="uid://hy8xm3xrnyxb" path="res://art/ui/border (2).png" id="2_w48qg"]
+[ext_resource type="AudioStream" uid="uid://bad37f0hxnom2" path="res://audio/Boss hit 1.wav" id="3_272bh"]
+[ext_resource type="Texture2D" uid="uid://cqxnwrmpdqw3a" path="res://art/player/player_walkdown.png" id="3_dg77c"]
+[ext_resource type="Texture2D" uid="uid://cfpqvrlqmins7" path="res://art/ui/tile.png" id="3_w48qg"]
+[ext_resource type="AudioStream" uid="uid://casuciftmwjbu" path="res://audio/Hit damage 1.wav" id="4_5vw27"]
+[ext_resource type="Texture2D" uid="uid://bfv6cymhjkhcp" path="res://art/ui/panel_window.png" id="4_vivmo"]
+[ext_resource type="Texture2D" uid="uid://cgonw7sl7aj40" path="res://art/player/player_walkleft.png" id="4_ycdy4"]
+[ext_resource type="AudioStream" uid="uid://d0f6tuw2bne85" path="res://audio/Fruit collect 1.wav" id="5_kek77"]
+[ext_resource type="Texture2D" uid="uid://dvny4hhkasyxg" path="res://art/player/player_walkright.png" id="5_w48qg"]
+[ext_resource type="AudioStream" uid="uid://brtpvvdpkbniy" path="res://audio/Confirm 1.wav" id="6_4c57u"]
+[ext_resource type="Texture2D" uid="uid://gojjfl8qa8v5" path="res://art/player/player_walkup.png" id="6_vivmo"]
+[ext_resource type="Texture2D" uid="uid://d1dcq16qb8h15" path="res://art/ui/heart.png" id="9_vivmo"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ycdy4"]
+texture = ExtResource("2_w48qg")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+expand_margin_left = 8.0
+expand_margin_top = 8.0
+expand_margin_right = 8.0
+expand_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_vivmo"]
+texture = ExtResource("4_vivmo")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_2cqfq"]
+texture = ExtResource("4_vivmo")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h2yge"]
+size = Vector2(8, 10)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2cqfq"]
+atlas = ExtResource("2_efxa6")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yaehf"]
+atlas = ExtResource("2_efxa6")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_074og"]
+atlas = ExtResource("2_efxa6")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cegan"]
+atlas = ExtResource("3_dg77c")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_82xsv"]
+atlas = ExtResource("3_dg77c")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_getpj"]
+atlas = ExtResource("3_dg77c")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ryguw"]
+atlas = ExtResource("4_ycdy4")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d13ii"]
+atlas = ExtResource("4_ycdy4")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1u8w0"]
+atlas = ExtResource("4_ycdy4")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0odxb"]
+atlas = ExtResource("5_w48qg")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lswn8"]
+atlas = ExtResource("5_w48qg")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a6jrf"]
+atlas = ExtResource("5_w48qg")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xuqvo"]
+atlas = ExtResource("6_vivmo")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qsp4k"]
+atlas = ExtResource("6_vivmo")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kq58d"]
+atlas = ExtResource("6_vivmo")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_seu75"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2cqfq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yaehf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_074og")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cegan")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_82xsv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_getpj")
+}],
+"loop": true,
+"name": &"walkdown",
+"speed": 9.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ryguw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d13ii")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1u8w0")
+}],
+"loop": true,
+"name": &"walkleft",
+"speed": 9.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0odxb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lswn8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a6jrf")
+}],
+"loop": true,
+"name": &"walkright",
+"speed": 9.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xuqvo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qsp4k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kq58d")
+}],
+"loop": true,
+"name": &"walkup",
+"speed": 9.0
+}]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_seu75"]
+atlas = ExtResource("9_vivmo")
+region = Rect2(64, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_htxhm"]
+atlas = ExtResource("9_vivmo")
+region = Rect2(64, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jq2sk"]
+atlas = ExtResource("9_vivmo")
+region = Rect2(0, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4k2k6"]
+atlas = ExtResource("9_vivmo")
+region = Rect2(16, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0rl1p"]
+atlas = ExtResource("9_vivmo")
+region = Rect2(32, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ok6jj"]
+atlas = ExtResource("9_vivmo")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_facbu"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_seu75")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_htxhm")
+}],
+"loop": false,
+"name": &"empty",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jq2sk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4k2k6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0rl1p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ok6jj")
+}],
+"loop": true,
+"name": &"full",
+"speed": 6.0
+}]
+
+[node name="Main" type="Control" unique_id=94526551]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_ig7tw")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1498255008]
+layout_mode = 1
+color = Color(0.105882354, 0.07058824, 0.0627451, 1)
+
+[node name="ArenaBox" type="Panel" parent="." unique_id=240622849]
+layout_mode = 0
+offset_left = 310.0
+offset_top = 30.0
+offset_right = 610.0
+offset_bottom = 330.0
+theme_override_styles/panel = SubResource("StyleBoxTexture_ycdy4")
+
+[node name="ArenaFloor" type="TextureRect" parent="ArenaBox" unique_id=717084802]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 296.0
+offset_bottom = 296.0
+texture = ExtResource("3_w48qg")
+stretch_mode = 1
+
+[node name="NanayBox" type="Panel" parent="." unique_id=1947671251]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 30.0
+offset_right = 280.0
+offset_bottom = 180.0
+theme_override_styles/panel = SubResource("StyleBoxTexture_vivmo")
+
+[node name="DialogueBox" type="Panel" parent="." unique_id=1284592320]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 200.0
+offset_right = 280.0
+offset_bottom = 330.0
+theme_override_styles/panel = SubResource("StyleBoxTexture_2cqfq")
+
+[node name="DialogueLabel" type="Label" parent="DialogueBox" unique_id=1515339606]
+layout_mode = 0
+offset_left = 15.0
+offset_top = 15.0
+offset_right = 233.0
+offset_bottom = 64.0
+theme_override_colors/font_color = Color(0.105882354, 0.07058824, 0.0627451, 1)
+theme_override_font_sizes/font_size = 20
+text = "PURO KA COMPUTER! MAGHUGAS KA NG PLATO!"
+autowrap_mode = 2
+
+[node name="Player" type="CharacterBody2D" parent="." unique_id=8139184]
+position = Vector2(460, 180)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player" unique_id=854430009]
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="ParryShield" type="ColorRect" parent="Player" unique_id=1833509929]
+visible = false
+offset_left = -16.0
+offset_top = -16.0
+offset_right = 16.0
+offset_bottom = 16.0
+scale = Vector2(2, 2)
+color = Color(0.9882353, 0.81960785, 0.08627451, 1)
+
+[node name="PlayerSprite" type="AnimatedSprite2D" parent="Player" unique_id=974310898]
+scale = Vector2(2, 2)
+sprite_frames = SubResource("SpriteFrames_seu75")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="PlayerHearts" type="HBoxContainer" parent="." unique_id=703992738]
+layout_mode = 0
+offset_left = 308.0
+offset_top = 5.0
+offset_right = 324.0
+offset_bottom = 21.0
+
+[node name="Control" type="Control" parent="PlayerHearts" unique_id=1010224724]
+layout_mode = 2
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="PlayerHearts/Control" unique_id=1122357804]
+position = Vector2(6, 8)
+sprite_frames = SubResource("SpriteFrames_facbu")
+animation = &"empty"
+frame = 1
+frame_progress = 1.0
+
+[node name="Control2" type="Control" parent="PlayerHearts" unique_id=193896459]
+layout_mode = 2
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="PlayerHearts/Control2" unique_id=596327775]
+position = Vector2(21, 8)
+sprite_frames = SubResource("SpriteFrames_facbu")
+animation = &"empty"
+frame_progress = 0.46592808
+
+[node name="Control3" type="Control" parent="PlayerHearts" unique_id=785932234]
+layout_mode = 2
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="PlayerHearts/Control3" unique_id=1516350487]
+position = Vector2(36, 8)
+sprite_frames = SubResource("SpriteFrames_facbu")
+animation = &"empty"
+frame_progress = 0.46592808
+
+[node name="Control4" type="Control" parent="PlayerHearts" unique_id=1928127033]
+layout_mode = 2
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="PlayerHearts/Control4" unique_id=456761766]
+position = Vector2(50, 8)
+sprite_frames = SubResource("SpriteFrames_facbu")
+animation = &"empty"
+frame_progress = 0.46592808
+
+[node name="Control5" type="Control" parent="PlayerHearts" unique_id=978119007]
+layout_mode = 2
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="PlayerHearts/Control5" unique_id=1022028265]
+position = Vector2(64, 8)
+sprite_frames = SubResource("SpriteFrames_facbu")
+animation = &"empty"
+
+[node name="PlayerHPLabel" type="Label" parent="." unique_id=1639342811]
+visible = false
+layout_mode = 0
+offset_left = 310.0
+offset_top = 8.0
+offset_right = 350.0
+offset_bottom = 31.0
+theme_override_colors/font_color = Color(0.9882353, 0.81960785, 0.08627451, 1)
+text = "YOU: ♥♥♥♥♥"
+
+[node name="NanayHPLabel" type="Label" parent="." unique_id=1001261518]
+layout_mode = 0
+offset_left = 39.0
+offset_top = 8.0
+offset_right = 79.0
+offset_bottom = 31.0
+theme_override_colors/font_color = Color(0.80784315, 0.06666667, 0.14901961, 1)
+text = "NANAY SERMON: 1 / 11
+"
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=165680666]
+anchor_mode = 0
+
+[node name="RestartButton" type="Button" parent="." unique_id=1867216615]
+visible = false
+layout_mode = 0
+offset_left = 410.0
+offset_top = 165.0
+offset_right = 418.0
+offset_bottom = 173.0
+text = "Play Again"
+
+[node name="SwingSound" type="AudioStreamPlayer" parent="." unique_id=1501442252]
+stream = ExtResource("2_7mycd")
+
+[node name="ParrySound" type="AudioStreamPlayer" parent="." unique_id=231656842]
+stream = ExtResource("3_272bh")
+
+[node name="HurtSound" type="AudioStreamPlayer" parent="." unique_id=1100158946]
+stream = ExtResource("4_5vw27")
+
+[node name="HealSound" type="AudioStreamPlayer" parent="." unique_id=861557]
+stream = ExtResource("5_kek77")
+
+[node name="WinSound" type="AudioStreamPlayer" parent="." unique_id=103886147]
+stream = ExtResource("6_4c57u")
+
+[node name="BGMPlayer" type="AudioStreamPlayer" parent="." unique_id=414108891]
+volume_db = -6.0
