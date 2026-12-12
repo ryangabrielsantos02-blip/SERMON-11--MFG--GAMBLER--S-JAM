@@ -28,7 +28,7 @@ func _open_tutorial_window() -> void:
 		controls_panel = null
 
 	var tutorial_body := (
-		"DODGE: Evade Nanay & flying tsinelas\n"
+		"DODGE: Evade Nanay's flying tsinelas and hanger\n"
 		+ "PARRY: Right Click / Space on blue hangers\n"
 		+ "HEAL: Grab heal items to restore hearts\n"
 		+ "FINALE: Survive the last 20.0s to win!"

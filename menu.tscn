@@ -241,7 +241,7 @@ scale = Vector2(2, 2)
 sprite_frames = SubResource("SpriteFrames_3ls4m")
 animation = &"run"
 autoplay = "run"
-frame_progress = 0.40984342
+frame_progress = 0.30739245
 
 [node name="MenuNanay" type="AnimatedSprite2D" parent="." unique_id=1170616317]
 position = Vector2(277, 308)
@@ -249,7 +249,7 @@ scale = Vector2(1.5, 1.5)
 sprite_frames = SubResource("SpriteFrames_5h80m")
 animation = &"run"
 autoplay = "run"
-frame_progress = 0.4443207
+frame_progress = 0.34186837
 
 [node name="TitleLabel" type="Label" parent="." unique_id=1953248479]
 layout_mode = 0

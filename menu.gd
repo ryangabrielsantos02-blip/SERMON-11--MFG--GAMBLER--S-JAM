@@ -14,7 +14,7 @@ func _ready():
 	GameSettings.is_cranked_mode = false
 
 	title_label.text = "SERMON LEVEL 11"
-	subtitle_label.text = "Dodge Nanay's tsinelas, parry blue hangers, and survive to Sermon 11."
+	subtitle_label.text = "Dodge Nanay's tsinelas, parry golden hangers, and survive to Sermon 11."
 	controls_label.text = "Move: WASD  |  Parry: Space / Right Mouse Click  |  Pause: Esc"
 
 	var time_text := "N/A" if GameSettings.best_clear_time < 0.0 else str(snappedf(GameSettings.best_clear_time, 0.1)) + "s"
