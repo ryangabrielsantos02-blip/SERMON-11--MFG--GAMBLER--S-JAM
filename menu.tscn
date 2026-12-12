@@ -125,7 +125,7 @@ scale = Vector2(2, 2)
 sprite_frames = SubResource("SpriteFrames_3ls4m")
 animation = &"run"
 autoplay = "run"
-frame_progress = 0.73659563
+frame_progress = 0.0887922
 
 [node name="MenuNanay" type="AnimatedSprite2D" parent="." unique_id=1170616317]
 position = Vector2(277, 308)
@@ -133,13 +133,14 @@ scale = Vector2(1.5, 1.5)
 sprite_frames = SubResource("SpriteFrames_5h80m")
 animation = &"run"
 autoplay = "run"
-frame_progress = 0.7710811
+frame_progress = 0.12327569
 
 [node name="TitleLabel" type="Label" parent="." unique_id=1953248479]
 layout_mode = 0
-offset_top = 65.0
-offset_right = 640.0
-offset_bottom = 131.0
+offset_left = 40.0
+offset_top = 55.0
+offset_right = 600.0
+offset_bottom = 121.0
 theme_override_colors/font_color = Color(0.9882353, 0.81960785, 0.08627451, 1)
 theme_override_font_sizes/font_size = 82
 text = "SERMON LEVEL 11"
@@ -147,25 +148,27 @@ horizontal_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="." unique_id=1560318015]
 layout_mode = 0
-offset_left = -1.0
-offset_top = 132.0
-offset_right = 639.0
-offset_bottom = 162.0
+offset_left = 40.0
+offset_top = 118.0
+offset_right = 600.0
+offset_bottom = 138.0
 theme_override_colors/font_color = Color(1, 0.972549, 0.90588236, 1)
 theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 
 [node name="ControlsLabel" type="Label" parent="." unique_id=1901738080]
 layout_mode = 0
-offset_right = 40.0
-offset_bottom = 13.0
+offset_left = 12.0
+offset_top = 5.0
+offset_right = 52.0
+offset_bottom = 18.0
 
 [node name="PlayButton" type="Button" parent="." unique_id=1475490507]
 layout_mode = 0
-offset_left = 199.0
-offset_top = 185.0
-offset_right = 449.0
-offset_bottom = 227.0
+offset_left = 230.0
+offset_top = 175.0
+offset_right = 410.0
+offset_bottom = 209.0
 theme_override_colors/font_color = Color(0.2901961, 0.17254902, 0.1254902, 1)
 theme_override_colors/font_focus_color = Color(0.2901961, 0.17254902, 0.1254902, 1)
 theme_override_colors/font_pressed_color = Color(0.105882354, 0.07058824, 0.0627451, 1)
@@ -179,10 +182,10 @@ text = " PLAY"
 
 [node name="QuitButton" type="Button" parent="." unique_id=1169392207]
 layout_mode = 0
-offset_left = 200.0
-offset_top = 234.0
-offset_right = 450.0
-offset_bottom = 276.0
+offset_left = 230.0
+offset_top = 217.0
+offset_right = 410.0
+offset_bottom = 251.0
 theme_override_colors/font_color = Color(0.2901961, 0.17254902, 0.1254902, 1)
 theme_override_colors/font_focus_color = Color(0.2901961, 0.17254902, 0.1254902, 1)
 theme_override_colors/font_pressed_color = Color(0.105882354, 0.07058824, 0.0627451, 1)
@@ -197,9 +200,9 @@ text = "QUIT"
 [node name="StatsLabel" type="Label" parent="." unique_id=1318155635]
 layout_mode = 0
 offset_left = 216.0
-offset_top = 157.0
+offset_top = 148.0
 offset_right = 325.0
-offset_bottom = 192.0
+offset_bottom = 183.0
 
 [node name="MenuBGM" type="AudioStreamPlayer" parent="." unique_id=1937152124]
 stream = ExtResource("2_ouk20")
