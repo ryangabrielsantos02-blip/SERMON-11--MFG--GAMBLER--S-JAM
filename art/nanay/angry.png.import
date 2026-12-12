@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://sbvcer5nkpri"
-path="res://.godot/imported/border.png-c2fc1c1b330cb9013c0e6b92bd34b46e.ctex"
+uid="uid://u48qjt8rjedy"
+path="res://.godot/imported/angry.png-d0f25c9ec8d35c49fdf31bae7706fd2b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/ui/border.png"
-dest_files=["res://.godot/imported/border.png-c2fc1c1b330cb9013c0e6b92bd34b46e.ctex"]
+source_file="res://art/nanay/angry.png"
+dest_files=["res://.godot/imported/angry.png-d0f25c9ec8d35c49fdf31bae7706fd2b.ctex"]
 
 [params]
 

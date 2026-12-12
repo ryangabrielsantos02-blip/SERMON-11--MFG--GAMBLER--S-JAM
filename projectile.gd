@@ -6,10 +6,10 @@ const TEX_CANDY = preload("res://art/items/candy.png")
 
 var direction: Vector2 = Vector2.LEFT
 var speed: float = 160.0
-var item_type: String = "dodge" # "dodge", "parry", or "heal"
+var item_type: String = "dodge" 
 var is_reflected: bool = false
 var target_y: float = -1.0
-var life_timer: float = 6.0 # Healing items stay on the floor for 6 seconds!
+var life_timer: float = 6.0 
 var trail_timer: float = 0.0
 var bob_time: float = 0.0
 

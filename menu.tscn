@@ -3,6 +3,41 @@
 [ext_resource type="Script" uid="uid://c4mvqplqyb2a4" path="res://menu.gd" id="1_lti8b"]
 [ext_resource type="AudioStream" uid="uid://dkpof521skrru" path="res://audio/Three Red Hearts - Box Jump.ogg" id="2_ouk20"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ouk20"]
+bg_color = Color(0.9607843, 0.9019608, 0.78431374, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.2901961, 0.17254902, 0.1254902, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_l48gv"]
+bg_color = Color(0.8784314, 0.7882353, 0.627451, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.2901961, 0.17254902, 0.1254902, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mae5d"]
+bg_color = Color(1, 0.9529412, 0.8392157, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.2901961, 0.17254902, 0.1254902, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4hy44"]
+bg_color = Color(0.105882354, 0.07058824, 0.0627451, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ytr4m"]
+bg_color = Color(1, 0.9529412, 0.8392157, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.9882353, 0.81960785, 0.08627451, 1)
+
 [node name="Menu" type="Control" unique_id=1104350437]
 layout_mode = 3
 anchors_preset = 0
@@ -13,15 +48,17 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_right = 640.0
+offset_bottom = 360.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.105882354, 0.07058824, 0.0627451, 1)
+color = Color(0.47843137, 0.30588236, 0.20784314, 1)
 
 [node name="TitleLabel" type="Label" parent="." unique_id=1953248479]
 layout_mode = 0
-offset_top = 45.0
+offset_top = 65.0
 offset_right = 640.0
-offset_bottom = 95.0
+offset_bottom = 131.0
 theme_override_colors/font_color = Color(0.9882353, 0.81960785, 0.08627451, 1)
 theme_override_font_sizes/font_size = 82
 text = "SERMON LEVEL 11"
@@ -29,30 +66,42 @@ horizontal_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="." unique_id=1560318015]
 layout_mode = 0
-offset_top = 100.0
-offset_right = 640.0
-offset_bottom = 130.0
+offset_left = -1.0
+offset_top = 132.0
+offset_right = 639.0
+offset_bottom = 162.0
 theme_override_colors/font_color = Color(1, 0.972549, 0.90588236, 1)
 theme_override_font_sizes/font_size = 20
-text = "DODGE RED TSINELAS • PARRY GOLD [SPACE] • ESCAPE NANAY!"
 horizontal_alignment = 1
 
-[node name="NormalButton" type="Button" parent="." unique_id=1475490507]
+[node name="ControlsLabel" type="Label" parent="." unique_id=1901738080]
 layout_mode = 0
-offset_left = 195.0
-offset_top = 165.0
-offset_right = 445.0
-offset_bottom = 207.0
-text = "[A] NORMAL MODE (10)"
+offset_right = 40.0
+offset_bottom = 13.0
 
-[node name="CrankedButton" type="Button" parent="." unique_id=867232522]
+[node name="PlayButton" type="Button" parent="." unique_id=1475490507]
 layout_mode = 0
-offset_left = 195.0
-offset_top = 225.0
-offset_right = 445.0
-offset_bottom = 267.0
-theme_override_colors/font_color = Color(0.80784315, 0.06666667, 0.14901961, 1)
-text = "[B] CRANKED TO 11 MODE"
+offset_left = 197.0
+offset_top = 208.0
+offset_right = 447.0
+offset_bottom = 250.0
+theme_override_colors/font_color = Color(0.2901961, 0.17254902, 0.1254902, 1)
+theme_override_colors/font_focus_color = Color(0.2901961, 0.17254902, 0.1254902, 1)
+theme_override_colors/font_pressed_color = Color(0.105882354, 0.07058824, 0.0627451, 1)
+theme_override_colors/font_hover_color = Color(0.80784315, 0.06666667, 0.14901961, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_ouk20")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_l48gv")
+theme_override_styles/hover = SubResource("StyleBoxFlat_mae5d")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_4hy44")
+theme_override_styles/focus = SubResource("StyleBoxFlat_ytr4m")
+text = " PLAY"
+
+[node name="StatsLabel" type="Label" parent="." unique_id=1318155635]
+layout_mode = 0
+offset_left = 216.0
+offset_top = 172.0
+offset_right = 325.0
+offset_bottom = 207.0
 
 [node name="MenuBGM" type="AudioStreamPlayer" parent="." unique_id=1937152124]
 stream = ExtResource("2_ouk20")
