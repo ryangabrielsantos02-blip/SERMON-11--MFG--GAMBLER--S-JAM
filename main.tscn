@@ -347,7 +347,7 @@ script = ExtResource("1_ig7tw")
 layout_mode = 1
 offset_right = 640.0
 offset_bottom = 360.0
-color = Color(0.18039216, 0.10980392, 0.078431375, 1)
+color = Color(0.37319577, 0.24797639, 0.19214913, 1)
 
 [node name="ArenaBox" type="Panel" parent="." unique_id=240622849]
 layout_mode = 0
@@ -366,97 +366,189 @@ offset_bottom = 296.0
 texture = ExtResource("3_w48qg")
 stretch_mode = 1
 
-[node name="Sprite2D13" type="Sprite2D" parent="ArenaBox" unique_id=1172709746]
-position = Vector2(145, 33.000004)
-scale = Vector2(1.65625, 1.625)
-texture = ExtResource("4_2cqfq")
-region_enabled = true
-region_rect = Rect2(80, 48, 32, 32)
-
-[node name="Sprite2D14" type="Sprite2D" parent="ArenaBox" unique_id=508865728]
-position = Vector2(145, 33.000004)
+[node name="rag" type="Sprite2D" parent="ArenaBox" unique_id=508865728]
+position = Vector2(145, 38)
 scale = Vector2(1.65625, 1.625)
 texture = ExtResource("5_yaehf")
 region_enabled = true
 region_rect = Rect2(128, 80, 32, 16)
 
-[node name="Sprite2D" type="Sprite2D" parent="ArenaBox" unique_id=2123048887]
+[node name="sofa3" type="Sprite2D" parent="ArenaBox" unique_id=2123048887]
 position = Vector2(146, 12)
 scale = Vector2(1.1295842, 0.9705359)
 texture = ExtResource("4_2cqfq")
 region_enabled = true
 region_rect = Rect2(0, 128, 48, 32)
 
-[node name="Sprite2D12" type="Sprite2D" parent="ArenaBox" unique_id=1336373583]
+[node name="plant2" type="Sprite2D" parent="ArenaBox" unique_id=1336373583]
 position = Vector2(107, 3.000001)
 scale = Vector2(1.1295842, 0.9705359)
 texture = ExtResource("4_2cqfq")
 region_enabled = true
 region_rect = Rect2(224, 96, 16, 32)
 
-[node name="Sprite2D10" type="Sprite2D" parent="ArenaBox" unique_id=738489523]
+[node name="plant3" type="Sprite2D" parent="ArenaBox" unique_id=1302265400]
+position = Vector2(17, 278.99997)
+scale = Vector2(1.1295842, 0.9705359)
+texture = ExtResource("4_2cqfq")
+region_enabled = true
+region_rect = Rect2(224, 96, 16, 32)
+
+[node name="sofa1" type="Sprite2D" parent="ArenaBox" unique_id=738489523]
 position = Vector2(103, 26)
 scale = Vector2(1.1295842, 0.9705359)
 texture = ExtResource("4_2cqfq")
 region_enabled = true
 region_rect = Rect2(160, 0, 24, 32)
 
-[node name="Sprite2D11" type="Sprite2D" parent="ArenaBox" unique_id=1082006361]
+[node name="sofa2" type="Sprite2D" parent="ArenaBox" unique_id=1082006361]
 position = Vector2(187, 27)
 scale = Vector2(1.1295842, 0.9705359)
 texture = ExtResource("4_2cqfq")
 region_enabled = true
 region_rect = Rect2(232, 0, 24, 32)
 
-[node name="Sprite2D2" type="Sprite2D" parent="ArenaBox" unique_id=66144383]
+[node name="largerag" type="Sprite2D" parent="ArenaBox" unique_id=66144383]
 position = Vector2(149, 151.00002)
 scale = Vector2(3.1979165, 3.2187498)
 texture = ExtResource("4_2cqfq")
 region_enabled = true
 region_rect = Rect2(80, 80, 48, 48)
 
-[node name="Sprite2D3" type="Sprite2D" parent="ArenaBox" unique_id=516802754]
+[node name="shelf" type="Sprite2D" parent="ArenaBox" unique_id=516802754]
 position = Vector2(277, 1)
 texture = ExtResource("4_2cqfq")
 region_enabled = true
 region_rect = Rect2(160, 128, 32, 48)
 
-[node name="Sprite2D4" type="Sprite2D" parent="ArenaBox" unique_id=1500938028]
+[node name="plant1" type="Sprite2D" parent="ArenaBox" unique_id=1500938028]
 position = Vector2(249, 3)
 texture = ExtResource("4_2cqfq")
 region_enabled = true
 region_rect = Rect2(224, 96, 16, 32)
 
-[node name="Sprite2D5" type="Sprite2D" parent="ArenaBox" unique_id=251305936]
+[node name="chair3" type="Sprite2D" parent="ArenaBox" unique_id=251305936]
 position = Vector2(230, 4)
 texture = ExtResource("4_2cqfq")
 region_enabled = true
 region_rect = Rect2(128, 96, 16, 32)
 
-[node name="Sprite2D7" type="Sprite2D" parent="ArenaBox" unique_id=1788875689]
+[node name="chair4" type="Sprite2D" parent="ArenaBox" unique_id=1322043776]
+position = Vector2(71, 254)
+texture = ExtResource("4_2cqfq")
+region_enabled = true
+region_rect = Rect2(128, 96, 16, 32)
+
+[node name="chair5" type="Sprite2D" parent="ArenaBox" unique_id=155376783]
+position = Vector2(116, 255)
+texture = ExtResource("4_2cqfq")
+region_enabled = true
+region_rect = Rect2(128, 96, 16, 32)
+
+[node name="chair1" type="Sprite2D" parent="ArenaBox" unique_id=1788875689]
 position = Vector2(17, 19)
 texture = ExtResource("4_2cqfq")
 region_enabled = true
 region_rect = Rect2(144, 96, 16, 32)
 
-[node name="Sprite2D8" type="Sprite2D" parent="ArenaBox" unique_id=1982705640]
+[node name="chair7" type="Sprite2D" parent="ArenaBox" unique_id=163050839]
+position = Vector2(42, 270)
+texture = ExtResource("4_2cqfq")
+region_enabled = true
+region_rect = Rect2(144, 96, 16, 32)
+
+[node name="chair2" type="Sprite2D" parent="ArenaBox" unique_id=1982705640]
 position = Vector2(72, 18)
 texture = ExtResource("4_2cqfq")
 region_enabled = true
 region_rect = Rect2(176, 96, 16, 32)
 
-[node name="Sprite2D6" type="Sprite2D" parent="ArenaBox" unique_id=1353184571]
+[node name="chair6" type="Sprite2D" parent="ArenaBox" unique_id=1109423585]
+position = Vector2(145, 273)
+texture = ExtResource("4_2cqfq")
+region_enabled = true
+region_rect = Rect2(176, 96, 16, 32)
+
+[node name="table1" type="Sprite2D" parent="ArenaBox" unique_id=1353184571]
 position = Vector2(44, 24)
 texture = ExtResource("4_2cqfq")
 region_enabled = true
 region_rect = Rect2(192, 136, 48, 40)
 
-[node name="Sprite2D9" type="Sprite2D" parent="ArenaBox" unique_id=1775494258]
+[node name="table2" type="Sprite2D" parent="ArenaBox" unique_id=391871661]
+position = Vector2(70, 277)
+texture = ExtResource("4_2cqfq")
+region_enabled = true
+region_rect = Rect2(192, 136, 48, 40)
+
+[node name="table3" type="Sprite2D" parent="ArenaBox" unique_id=386343186]
+position = Vector2(117, 277)
+texture = ExtResource("4_2cqfq")
+region_enabled = true
+region_rect = Rect2(192, 136, 48, 40)
+
+[node name="coffee" type="Sprite2D" parent="ArenaBox" unique_id=1775494258]
 position = Vector2(56, 17)
 scale = Vector2(1.1295842, 0.9705359)
 texture = ExtResource("4_2cqfq")
 region_enabled = true
 region_rect = Rect2(240, 96, 16, 16)
+
+[node name="book1" type="Sprite2D" parent="ArenaBox" unique_id=1934100683]
+position = Vector2(38, 16.000023)
+scale = Vector2(1.1295842, 0.9705359)
+texture = ExtResource("4_2cqfq")
+region_enabled = true
+region_rect = Rect2(112, 160, 16, 16)
+
+[node name="book2" type="Sprite2D" parent="ArenaBox" unique_id=2130121459]
+position = Vector2(286, 31)
+scale = Vector2(1.1295842, 0.9705359)
+texture = ExtResource("4_2cqfq")
+region_enabled = true
+region_rect = Rect2(112, 160, 16, 16)
+
+[node name="book3" type="Sprite2D" parent="ArenaBox" unique_id=1141140596]
+position = Vector2(281, 41)
+scale = Vector2(1.1295842, 0.9705359)
+texture = ExtResource("4_2cqfq")
+region_enabled = true
+region_rect = Rect2(112, 160, 16, 16)
+
+[node name="smalltable" type="Sprite2D" parent="ArenaBox" unique_id=200885522]
+position = Vector2(283, 282)
+scale = Vector2(1.1295842, 0.9705359)
+texture = ExtResource("4_2cqfq")
+region_enabled = true
+region_rect = Rect2(160, 40, 16, 24)
+
+[node name="smalltable2" type="Sprite2D" parent="ArenaBox" unique_id=345653976]
+position = Vector2(264, 282.00003)
+scale = Vector2(1.1295842, 0.9705359)
+texture = ExtResource("5_yaehf")
+region_enabled = true
+region_rect = Rect2(48, 136, 16, 24)
+
+[node name="smalltable3" type="Sprite2D" parent="ArenaBox" unique_id=979244233]
+position = Vector2(245, 285.00003)
+scale = Vector2(1.1295842, 0.9705359)
+texture = ExtResource("5_yaehf")
+region_enabled = true
+region_rect = Rect2(80, 112, 16, 16)
+
+[node name="flower2" type="Sprite2D" parent="ArenaBox" unique_id=1548114833]
+position = Vector2(284, 271)
+scale = Vector2(1.1295842, 0.9705359)
+texture = ExtResource("4_2cqfq")
+region_enabled = true
+region_rect = Rect2(240, 128, 16, 16)
+
+[node name="flower1" type="Sprite2D" parent="ArenaBox" unique_id=1161447564]
+position = Vector2(92, 268.99997)
+scale = Vector2(1.1295842, 0.9705359)
+texture = ExtResource("4_2cqfq")
+region_enabled = true
+region_rect = Rect2(240, 112, 16, 16)
 
 [node name="NanayBox" type="Panel" parent="." unique_id=1947671251]
 clip_children = 2
@@ -486,11 +578,11 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_2cqfq")
 layout_mode = 0
 offset_left = 15.0
 offset_top = 15.0
-offset_right = 236.0
-offset_bottom = 118.0
+offset_right = 237.0
+offset_bottom = 120.0
 theme_override_colors/font_color = Color(0.105882354, 0.07058824, 0.0627451, 1)
-theme_override_font_sizes/font_size = 29
-text = "OHO! WANT TO TASTE MY SPECIAL PAMALO AH, GET OVER HERE!"
+theme_override_font_sizes/font_size = 27
+text = "OHO! YOU WANT TO TASTE MY SPECIAL PAMALO HA, GET OVER HERE!"
 autowrap_mode = 2
 
 [node name="Player" type="CharacterBody2D" parent="." unique_id=8139184]
@@ -614,6 +706,7 @@ stream = ExtResource("6_4c57u")
 volume_db = -6.0
 
 [node name="EndPanel" type="Panel" parent="." unique_id=2029334913]
+visible = false
 z_index = 30
 layout_mode = 0
 offset_left = 170.0
