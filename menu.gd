@@ -5,6 +5,7 @@ extends Control
 @onready var controls_label = $ControlsLabel
 @onready var stats_label = $StatsLabel
 @onready var play_button = $PlayButton
+@onready var quit_button = $QuitButton
 
 func _ready():
 	await get_tree().process_frame
@@ -21,6 +22,12 @@ func _ready():
 
 	play_button.text = "PLAY"
 	play_button.pressed.connect(_on_play_pressed)
+	
+	quit_button.text = "EXIT"
+	quit_button.pressed.connect(func(): get_tree().quit())
+
+	if OS.has_feature("web"):
+		quit_button.hide()
 
 func _on_play_pressed():
 	get_tree().change_scene_to_file("res://main.tscn")

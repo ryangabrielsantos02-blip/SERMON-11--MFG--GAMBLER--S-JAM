@@ -1,7 +1,56 @@
 [gd_scene format=3 uid="uid://m2t6p1oxi5iv"]
 
 [ext_resource type="Script" uid="uid://c4mvqplqyb2a4" path="res://menu.gd" id="1_lti8b"]
+[ext_resource type="Texture2D" uid="uid://dkg66qmo7w486" path="res://art/background/background.png" id="2_h1wq0"]
+[ext_resource type="Texture2D" uid="uid://vm7tywedw76w" path="res://art/player/player1.png" id="2_iqepy"]
 [ext_resource type="AudioStream" uid="uid://dkpof521skrru" path="res://audio/Three Red Hearts - Box Jump.ogg" id="2_ouk20"]
+[ext_resource type="Texture2D" uid="uid://jvg8wswh2xsr" path="res://art/player/player4.png" id="3_h1wq0"]
+[ext_resource type="Texture2D" uid="uid://davrn8ujt44k3" path="res://art/player/player3.png" id="4_dwrpx"]
+[ext_resource type="Texture2D" uid="uid://b27dciwh6a64c" path="res://art/player/player2.png" id="5_g7jxm"]
+[ext_resource type="Texture2D" uid="uid://bbwhiv3a4h57l" path="res://art/nanay/nanay_1.png" id="6_jspdm"]
+[ext_resource type="Texture2D" uid="uid://bl8drtwo4d44" path="res://art/nanay/nanay_2.png" id="7_oxnod"]
+[ext_resource type="Texture2D" uid="uid://ci00h2s5kh5ya" path="res://art/nanay/nanay_3.png" id="8_gd0jp"]
+[ext_resource type="Texture2D" uid="uid://bp45g7svln2qw" path="res://art/nanay/nanay_4.png" id="9_4ndjb"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_3ls4m"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_iqepy")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_h1wq0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_dwrpx")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_g7jxm")
+}],
+"loop": true,
+"name": &"run",
+"speed": 8.0
+}]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_5h80m"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_jspdm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_oxnod")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_gd0jp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_4ndjb")
+}],
+"loop": true,
+"name": &"run",
+"speed": 8.0
+}]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ouk20"]
 bg_color = Color(0.9607843, 0.9019608, 0.78431374, 1)
@@ -45,14 +94,46 @@ script = ExtResource("1_lti8b")
 
 [node name="Background" type="ColorRect" parent="." unique_id=1077065145]
 layout_mode = 1
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0.47843137, 0.32156864, 0.2509804, 1)
+
+[node name="RoomLoop" type="Parallax2D" parent="." unique_id=1313388995]
+repeat_size = Vector2(640, 0)
+autoscroll = Vector2(-60, 0)
+repeat_times = 3
+
+[node name="RoomSprite" type="Sprite2D" parent="RoomLoop" unique_id=1744679594]
+texture_filter = 1
+position = Vector2(10, 274)
+scale = Vector2(2, 1.3055556)
+texture = ExtResource("2_h1wq0")
+
+[node name="Dim" type="ColorRect" parent="." unique_id=191157918]
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = 640.0
-offset_bottom = 360.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.47843137, 0.30588236, 0.20784314, 1)
+mouse_filter = 2
+color = Color(0.105882354, 0.07058824, 0.0627451, 0.3529412)
+
+[node name="MenuBoy" type="AnimatedSprite2D" parent="." unique_id=2042267616]
+position = Vector2(365, 319)
+scale = Vector2(2, 2)
+sprite_frames = SubResource("SpriteFrames_3ls4m")
+animation = &"run"
+autoplay = "run"
+frame_progress = 0.73659563
+
+[node name="MenuNanay" type="AnimatedSprite2D" parent="." unique_id=1170616317]
+position = Vector2(277, 308)
+scale = Vector2(1.5, 1.5)
+sprite_frames = SubResource("SpriteFrames_5h80m")
+animation = &"run"
+autoplay = "run"
+frame_progress = 0.7710811
 
 [node name="TitleLabel" type="Label" parent="." unique_id=1953248479]
 layout_mode = 0
@@ -81,10 +162,10 @@ offset_bottom = 13.0
 
 [node name="PlayButton" type="Button" parent="." unique_id=1475490507]
 layout_mode = 0
-offset_left = 197.0
-offset_top = 208.0
-offset_right = 447.0
-offset_bottom = 250.0
+offset_left = 199.0
+offset_top = 185.0
+offset_right = 449.0
+offset_bottom = 227.0
 theme_override_colors/font_color = Color(0.2901961, 0.17254902, 0.1254902, 1)
 theme_override_colors/font_focus_color = Color(0.2901961, 0.17254902, 0.1254902, 1)
 theme_override_colors/font_pressed_color = Color(0.105882354, 0.07058824, 0.0627451, 1)
@@ -96,12 +177,29 @@ theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_4hy44")
 theme_override_styles/focus = SubResource("StyleBoxFlat_ytr4m")
 text = " PLAY"
 
+[node name="QuitButton" type="Button" parent="." unique_id=1169392207]
+layout_mode = 0
+offset_left = 200.0
+offset_top = 234.0
+offset_right = 450.0
+offset_bottom = 276.0
+theme_override_colors/font_color = Color(0.2901961, 0.17254902, 0.1254902, 1)
+theme_override_colors/font_focus_color = Color(0.2901961, 0.17254902, 0.1254902, 1)
+theme_override_colors/font_pressed_color = Color(0.105882354, 0.07058824, 0.0627451, 1)
+theme_override_colors/font_hover_color = Color(0.80784315, 0.06666667, 0.14901961, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_ouk20")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_l48gv")
+theme_override_styles/hover = SubResource("StyleBoxFlat_mae5d")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_4hy44")
+theme_override_styles/focus = SubResource("StyleBoxFlat_ytr4m")
+text = "QUIT"
+
 [node name="StatsLabel" type="Label" parent="." unique_id=1318155635]
 layout_mode = 0
 offset_left = 216.0
-offset_top = 172.0
+offset_top = 157.0
 offset_right = 325.0
-offset_bottom = 207.0
+offset_bottom = 192.0
 
 [node name="MenuBGM" type="AudioStreamPlayer" parent="." unique_id=1937152124]
 stream = ExtResource("2_ouk20")
