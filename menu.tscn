@@ -4,8 +4,10 @@
 [ext_resource type="Texture2D" uid="uid://dkg66qmo7w486" path="res://art/background/background.png" id="2_h1wq0"]
 [ext_resource type="Texture2D" uid="uid://vm7tywedw76w" path="res://art/player/player1.png" id="2_iqepy"]
 [ext_resource type="AudioStream" uid="uid://dkpof521skrru" path="res://audio/Three Red Hearts - Box Jump.ogg" id="2_ouk20"]
+[ext_resource type="Texture2D" uid="uid://gugvv373a7ex" path="res://art/props/interiors_demo.png" id="3_g7jxm"]
 [ext_resource type="Texture2D" uid="uid://jvg8wswh2xsr" path="res://art/player/player4.png" id="3_h1wq0"]
 [ext_resource type="Texture2D" uid="uid://davrn8ujt44k3" path="res://art/player/player3.png" id="4_dwrpx"]
+[ext_resource type="Texture2D" uid="uid://bjjiwm3bqasx5" path="res://art/props/tiles and items.png" id="4_jspdm"]
 [ext_resource type="Texture2D" uid="uid://b27dciwh6a64c" path="res://art/player/player2.png" id="5_g7jxm"]
 [ext_resource type="Texture2D" uid="uid://bbwhiv3a4h57l" path="res://art/nanay/nanay_1.png" id="6_jspdm"]
 [ext_resource type="Texture2D" uid="uid://bl8drtwo4d44" path="res://art/nanay/nanay_2.png" id="7_oxnod"]
@@ -94,20 +96,134 @@ script = ExtResource("1_lti8b")
 
 [node name="Background" type="ColorRect" parent="." unique_id=1077065145]
 layout_mode = 1
+offset_top = -6.0
 offset_right = 640.0
-offset_bottom = 360.0
+offset_bottom = 354.0
 color = Color(0.47843137, 0.32156864, 0.2509804, 1)
 
 [node name="RoomLoop" type="Parallax2D" parent="." unique_id=1313388995]
+scroll_offset = Vector2(18, 52)
 repeat_size = Vector2(640, 0)
 autoscroll = Vector2(-60, 0)
 repeat_times = 3
 
 [node name="RoomSprite" type="Sprite2D" parent="RoomLoop" unique_id=1744679594]
 texture_filter = 1
-position = Vector2(10, 274)
+position = Vector2(1, 223)
 scale = Vector2(2, 1.3055556)
 texture = ExtResource("2_h1wq0")
+
+[node name="Sprite2D" type="Sprite2D" parent="RoomLoop" unique_id=429553078]
+position = Vector2(175, 250)
+scale = Vector2(2, 2)
+texture = ExtResource("3_g7jxm")
+region_enabled = true
+region_rect = Rect2(128, 96, 16, 32)
+
+[node name="Sprite2D2" type="Sprite2D" parent="RoomLoop" unique_id=402828540]
+position = Vector2(131, 249)
+scale = Vector2(2, 2)
+texture = ExtResource("3_g7jxm")
+region_enabled = true
+region_rect = Rect2(224, 96, 16, 32)
+
+[node name="Sprite2D3" type="Sprite2D" parent="RoomLoop" unique_id=1662854270]
+position = Vector2(231, 240)
+scale = Vector2(2, 2)
+texture = ExtResource("3_g7jxm")
+region_enabled = true
+region_rect = Rect2(160, 128, 32, 48)
+
+[node name="Sprite2D4" type="Sprite2D" parent="RoomLoop" unique_id=781817482]
+position = Vector2(485, 246)
+scale = Vector2(2, 2)
+texture = ExtResource("3_g7jxm")
+region_enabled = true
+region_rect = Rect2(0, 128, 48, 32)
+
+[node name="Sprite2D5" type="Sprite2D" parent="RoomLoop" unique_id=305408188]
+position = Vector2(340, 258)
+scale = Vector2(2, 2)
+texture = ExtResource("3_g7jxm")
+region_enabled = true
+region_rect = Rect2(144, 40, 16, 24)
+
+[node name="Sprite2D6" type="Sprite2D" parent="RoomLoop" unique_id=704780692]
+position = Vector2(341, 227)
+scale = Vector2(2, 2)
+texture = ExtResource("4_jspdm")
+region_enabled = true
+region_rect = Rect2(48, 136, 16, 24)
+
+[node name="Sprite2D16" type="Sprite2D" parent="RoomLoop" unique_id=1104861887]
+position = Vector2(633, 265)
+scale = Vector2(2, 2)
+texture = ExtResource("3_g7jxm")
+region_enabled = true
+region_rect = Rect2(240, 128, 16, 16)
+
+[node name="Sprite2D9" type="Sprite2D" parent="RoomLoop" unique_id=1226747419]
+position = Vector2(484, 185)
+scale = Vector2(2, 2)
+texture = ExtResource("3_g7jxm")
+region_enabled = true
+region_rect = Rect2(240, 144, 16, 16)
+
+[node name="Sprite2D14" type="Sprite2D" parent="RoomLoop" unique_id=673557572]
+position = Vector2(443, 192)
+scale = Vector2(2, 2)
+texture = ExtResource("3_g7jxm")
+region_enabled = true
+region_rect = Rect2(240, 160, 16, 16)
+
+[node name="Sprite2D15" type="Sprite2D" parent="RoomLoop" unique_id=1996874912]
+position = Vector2(525, 193)
+scale = Vector2(2, 2)
+texture = ExtResource("3_g7jxm")
+region_enabled = true
+region_rect = Rect2(240, 144, 16, 16)
+
+[node name="Sprite2D10" type="Sprite2D" parent="RoomLoop" unique_id=1533990381]
+position = Vector2(55, 208)
+scale = Vector2(2, 2)
+texture = ExtResource("3_g7jxm")
+region_enabled = true
+region_rect = Rect2(240, 160, 16, 16)
+
+[node name="Sprite2D8" type="Sprite2D" parent="RoomLoop" unique_id=1792455174]
+position = Vector2(55.5, 256.5)
+scale = Vector2(3.03125, 3.0625)
+texture = ExtResource("4_jspdm")
+region_enabled = true
+region_rect = Rect2(48, 112, 32, 16)
+
+[node name="Sprite2D11" type="Sprite2D" parent="RoomLoop" unique_id=1395536009]
+position = Vector2(81, 231)
+scale = Vector2(2, 2)
+texture = ExtResource("3_g7jxm")
+region_enabled = true
+region_rect = Rect2(240, 112, 16, 16)
+
+[node name="Sprite2D12" type="Sprite2D" parent="RoomLoop" unique_id=1106385295]
+position = Vector2(572, 247)
+scale = Vector2(2, 2)
+texture = ExtResource("3_g7jxm")
+region_enabled = true
+region_rect = Rect2(128, 0, 32, 32)
+
+[node name="Sprite2D13" type="Sprite2D" parent="RoomLoop" unique_id=1790978694]
+position = Vector2(402, 246)
+scale = Vector2(2, 2)
+texture = ExtResource("3_g7jxm")
+region_enabled = true
+region_rect = Rect2(128, 0, 32, 32)
+
+[node name="Sprite2D7" type="Sprite2D" parent="RoomLoop" unique_id=140043230]
+position = Vector2(287, 265)
+scale = Vector2(2, 2)
+texture = ExtResource("4_jspdm")
+region_enabled = true
+region_rect = Rect2(64, 128, 16, 16)
 
 [node name="Dim" type="ColorRect" parent="." unique_id=191157918]
 layout_mode = 1
@@ -125,7 +241,7 @@ scale = Vector2(2, 2)
 sprite_frames = SubResource("SpriteFrames_3ls4m")
 animation = &"run"
 autoplay = "run"
-frame_progress = 0.0887922
+frame_progress = 0.40984342
 
 [node name="MenuNanay" type="AnimatedSprite2D" parent="." unique_id=1170616317]
 position = Vector2(277, 308)
@@ -133,7 +249,7 @@ scale = Vector2(1.5, 1.5)
 sprite_frames = SubResource("SpriteFrames_5h80m")
 animation = &"run"
 autoplay = "run"
-frame_progress = 0.12327569
+frame_progress = 0.4443207
 
 [node name="TitleLabel" type="Label" parent="." unique_id=1953248479]
 layout_mode = 0
