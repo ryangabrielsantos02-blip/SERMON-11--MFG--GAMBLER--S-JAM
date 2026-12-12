@@ -1,6 +1,6 @@
 extends Control
 # main scene: wires everything together.
-# rules/data -> GameState, attacks -> AttackPatterns, visuals -> Effects
+# rules/data -> GameState, attacks -> AttackPatterns, visuals -> Effects, briefing -> TutorialWindows, pause -> PauseWindow
 
 @onready var background = $Background
 @onready var arena_box = $ArenaBox
@@ -37,6 +37,7 @@ const NANAY_BASE_SCALE := Vector2(1.281, 1.305)
 var state := GameState.new()
 var effects: Effects
 var patterns: AttackPatterns
+var pause_window: PauseWindow
 
 var invuln_timer: float = 0.0
 var shake_timer: float = 0.0
@@ -47,8 +48,6 @@ var is_parrying: bool = false
 var parry_timer: float = 0.0
 var parry_cooldown: float = 0.0
 var spawn_timer: float = 0.8
-
-var pause_panel: PanelContainer = null
 
 var sermons = [
 
@@ -73,13 +72,31 @@ func _ready():
 	add_child(patterns)
 	patterns.setup(self, state, player)
 
+	pause_window = PauseWindow.new()
+	add_child(pause_window)
+	pause_window.resume_requested.connect(set_paused.bind(false))
+	pause_window.menu_requested.connect(func():
+		Engine.set_meta("skip_controls", false)
+		get_tree().paused = false
+		state.battle_started = false
+		if is_instance_valid(patterns):
+			patterns.is_busy = false
+			patterns.set_process(false)
+			patterns.set_physics_process(false)
+			patterns.queue_free()
+		get_tree().change_scene_to_file("res://menu.tscn")
+	)
+
 	# end screen lives in the scene, just keep it hidden for now
 	end_panel.visible = false
 	retry_btn.pressed.connect(func():
 		Engine.set_meta("skip_controls", true)
 		get_tree().reload_current_scene()
 	)
-	back_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://menu.tscn"))
+	back_btn.pressed.connect(func():
+		Engine.set_meta("skip_controls", false)
+		get_tree().change_scene_to_file("res://menu.tscn")
+	)
 
 	$NanayBox/NanaySprite.scale = NANAY_BASE_SCALE
 
@@ -87,11 +104,8 @@ func _ready():
 		state.sermon_level = 11
 		trigger_cranked_to_11(false)
 
-
-	build_pause_overlay()
 	update_ui()
 
-	# retry = no need to read the controls again
 	# retry = no need to read the controls again
 	if Engine.get_meta("skip_controls", false):
 		state.showing_controls = false
@@ -110,49 +124,10 @@ func _on_briefing_finished() -> void:
 		return
 	state.showing_controls = false
 	play_start_countdown()
-	
-func build_pause_overlay() -> void:
-	pause_panel = PanelContainer.new()
-	pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
-	pause_panel.visible = false
-	pause_panel.position = Vector2(160, 95)
-	pause_panel.size = Vector2(320, 170)
-	pause_panel.z_index = 25
-
-	var vbox := VBoxContainer.new()
-	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 12)
-	pause_panel.add_child(vbox)
-
-	var lbl := Label.new()
-	lbl.text = "PAUSED"
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.add_theme_font_size_override("font_size", 24)
-	vbox.add_child(lbl)
-
-	var continue_btn := Button.new()
-	continue_btn.text = "CONTINUE"
-	continue_btn.pressed.connect(set_paused.bind(false))
-	vbox.add_child(continue_btn)
-
-	var menu_btn := Button.new()
-	menu_btn.text = "BACK TO MENU"
-	menu_btn.pressed.connect(func():
-		get_tree().paused = false
-		get_tree().change_scene_to_file("res://menu.tscn")
-	)
-	vbox.add_child(menu_btn)
-
-	add_child(pause_panel)
-
 
 func _unhandled_input(event: InputEvent) -> void:
 	if state.is_game_over or state.showing_controls:
 		return
-	if state.battle_started and event.is_action_pressed("ui_cancel"):
-		get_viewport().set_input_as_handled()
-		set_paused(not get_tree().paused)
-		
 	if state.battle_started and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		set_paused(not get_tree().paused)
@@ -161,8 +136,11 @@ func set_paused(paused_state: bool) -> void:
 	if state.is_game_over or not state.battle_started:
 		return
 	get_tree().paused = paused_state
-	if is_instance_valid(pause_panel):
-		pause_panel.visible = paused_state
+	if is_instance_valid(pause_window):
+		if paused_state:
+			pause_window.show_window()
+		else:
+			pause_window.hide_window()
 
 func add_score(points: int) -> void:
 	state.add_score(points)
@@ -403,8 +381,8 @@ func trigger_end_game(won: bool):
 	patterns.is_busy = false
 	state.battle_started = false
 	get_tree().paused = false
-	if is_instance_valid(pause_panel):
-		pause_panel.visible = false
+	if is_instance_valid(pause_window):
+		pause_window.hide_window()
 	Engine.time_scale = 1.0
 	camera.offset = Vector2.ZERO
 	player.visible = true

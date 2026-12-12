@@ -75,6 +75,7 @@ func spawn_line_telegraph(from_pos: Vector2, dir: Vector2, _length: float = 280.
 func run_next_pattern() -> void:
 	is_busy = true
 	var heal_chance := 0.08 if state.is_cranked() else 0.10
+	
 	if randf() < heal_chance:
 		var heal = PROJECTILE_SCENE.instantiate()
 		heal.position = Vector2(randf_range(335, 585), randf_range(55, 305))
