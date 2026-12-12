@@ -15,6 +15,7 @@ extends Control
 @onready var end_title = $EndPanel/VBox/EndTitle
 @onready var end_stats = $EndPanel/VBox/EndStats
 @onready var retry_btn = $EndPanel/VBox/Buttons/RetryButton
+@onready var tutorial_windows = $TutorialWindows
 @onready var back_btn = $EndPanel/VBox/Buttons/BackButton
 
 @onready var swing_sound = $SwingSound
@@ -47,7 +48,6 @@ var parry_timer: float = 0.0
 var parry_cooldown: float = 0.0
 var spawn_timer: float = 0.8
 
-var controls_panel: PanelContainer = null
 var pause_panel: PanelContainer = null
 
 var sermons = [
@@ -87,55 +87,30 @@ func _ready():
 		state.sermon_level = 11
 		trigger_cranked_to_11(false)
 
-	build_controls_window()
+
 	build_pause_overlay()
 	update_ui()
 
 	# retry = no need to read the controls again
+	# retry = no need to read the controls again
 	if Engine.get_meta("skip_controls", false):
-		_on_controls_confirmed()
+		state.showing_controls = false
+		play_start_countdown()
+	else:
+		start_briefing_flow()
 
-func build_controls_window() -> void:
-	if is_instance_valid(controls_panel):
-		controls_panel.queue_free()
-	controls_panel = PanelContainer.new()
-	controls_panel.position = Vector2(110, 68)
-	controls_panel.size = Vector2(420, 224)
-	controls_panel.z_index = 20
+func start_briefing_flow() -> void:
+	state.showing_controls = true
+	if not tutorial_windows.briefing_finished.is_connected(_on_briefing_finished):
+		tutorial_windows.briefing_finished.connect(_on_briefing_finished, CONNECT_ONE_SHOT)
+	tutorial_windows.open_briefing()
 
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#181110", 0.96)
-	style.border_color = Color("#fcd116")
-	style.set_border_width_all(3)
-	style.set_corner_radius_all(0)
-	style.set_content_margin_all(14)
-	controls_panel.add_theme_stylebox_override("panel", style)
-
-	var vbox := VBoxContainer.new()
-	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 10)
-	controls_panel.add_child(vbox)
-
-	var header := Label.new()
-	header.text = "CONTROLS"
-	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	header.add_theme_font_size_override("font_size", 24)
-	header.add_theme_color_override("font_color", Color("#fcd116"))
-	vbox.add_child(header)
-
-	var keys_info := Label.new()
-	keys_info.text = "MOVE: WASD\nPARRY BLUE HANGER: Right Click / Space\nPAUSE / CONTINUE: Esc"
-	keys_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	keys_info.add_theme_color_override("font_color", Color("#fff8e7"))
-	vbox.add_child(keys_info)
-
-	var got_it_btn := Button.new()
-	got_it_btn.text = "GOT IT!"
-	got_it_btn.pressed.connect(_on_controls_confirmed)
-	vbox.add_child(got_it_btn)
-
-	add_child(controls_panel)
-
+func _on_briefing_finished() -> void:
+	if state.is_game_over:
+		return
+	state.showing_controls = false
+	play_start_countdown()
+	
 func build_pause_overlay() -> void:
 	pause_panel = PanelContainer.new()
 	pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -170,21 +145,14 @@ func build_pause_overlay() -> void:
 
 	add_child(pause_panel)
 
-func _on_controls_confirmed() -> void:
-	if not state.showing_controls or state.is_game_over:
-		return
-	state.showing_controls = false
-	if is_instance_valid(controls_panel):
-		controls_panel.queue_free()
-	play_start_countdown()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if state.is_game_over:
+	if state.is_game_over or state.showing_controls:
 		return
-	if state.showing_controls and event.is_action_pressed("ui_accept"):
+	if state.battle_started and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		_on_controls_confirmed()
-		return
+		set_paused(not get_tree().paused)
+		
 	if state.battle_started and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		set_paused(not get_tree().paused)
