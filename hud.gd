@@ -57,7 +57,7 @@ func refresh() -> void:
 func update_text() -> void:
 	var line := "SERMON: " + str(state.sermon_level) + " / 11   SCORE: " + str(state.score) + "   "
 	if state.is_cranked():
-		line += "SURVIVE: " + str(snappedf(state.cranked_timer, 0.1)) + "s"
+		line += "SURVIVE: " + str(snappedf(state.survive_time, 0.1)) + "s"
 		stats_label.add_theme_color_override("font_color", Color("#ce1126"))
 	else:
 		line += "TIME: " + str(snappedf(state.run_time, 0.1)) + "s"

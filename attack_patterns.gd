@@ -74,7 +74,7 @@ func spawn_line_telegraph(from_pos: Vector2, dir: Vector2, _length: float = 280.
 
 func run_next_pattern() -> void:
 	is_busy = true
-	var heal_chance := 0.08 if state.is_cranked() else 0.10
+	var heal_chance := 0.40 if state.is_cranked() else 0.20
 	
 	if randf() < heal_chance:
 		var heal = PROJECTILE_SCENE.instantiate()
@@ -100,24 +100,25 @@ func run_next_pattern() -> void:
 		4: await pattern_closing_ring()
 		_: await pattern_aimed_volley()
 
-	while not state.is_game_over and count_active_projectiles() > 0:
+	while not state.attacks_stopped() and count_active_projectiles() > 0:
 		await get_tree().process_frame
 	is_busy = false
 
 
 func pattern_burst(spd: float) -> void:
 	var shots := 7 if state.is_cranked() else (4 if state.get_phase_index() == 2 else 3)
+	if state.is_overdrive(): shots += 3
 	var tele_dur := state.get_telegraph_duration()
 	var y := randf_range(65, 295)
 	for i in range(shots):
-		if state.is_game_over: return
+		if state.attacks_stopped(): return
 		var r := (i % 2 == 0)
 		var pos := Vector2(600 if r else 320, clampf(y + (i * 14 - 14), 48, 312))
 		var dir := Vector2.LEFT if r else Vector2.RIGHT
 		var t := "parry" if i == shots - 1 else "dodge"
 		spawn_line_telegraph(pos, dir, 280.0, tele_dur, get_telegraph_color(t))
 		await get_tree().create_timer(tele_dur).timeout
-		if state.is_game_over: return
+		if state.attacks_stopped(): return
 		var p = PROJECTILE_SCENE.instantiate()
 		p.position = pos
 		p.setup(dir, spd * 1.05, t)
@@ -144,7 +145,7 @@ func pattern_wall(spd: float) -> void:
 		spawn_line_telegraph(pos, dir, 280.0, tele_dur, get_telegraph_color(t))
 		queued.append({"pos": pos, "dir": dir, "rot": rot, "type": t})
 	await get_tree().create_timer(tele_dur).timeout
-	if state.is_game_over: return
+	if state.attacks_stopped(): return
 	for item in queued:
 		var p = PROJECTILE_SCENE.instantiate()
 		p.position = item["pos"]
@@ -163,7 +164,7 @@ func pattern_pincher(spd: float) -> void:
 	if state.is_cranked():
 		telegraph_drop(Vector2(randf_range(370, 550), 140.0), spd, "dodge")
 	await get_tree().create_timer(tele_dur).timeout
-	if state.is_game_over: return
+	if state.attacks_stopped(): return
 	for pair in [[lp, Vector2.RIGHT], [rp, Vector2.LEFT]]:
 		var p = PROJECTILE_SCENE.instantiate()
 		p.position = pair[0]
@@ -175,13 +176,14 @@ func pattern_rain(spd: float) -> void:
 	var xs := [355.0, 565.0, 415.0, 505.0, 460.0]
 	var drops := 5 if state.is_cranked() else 4
 	for i in range(drops):
-		if state.is_game_over: return
+		if state.attacks_stopped(): return
 		telegraph_drop(Vector2(xs[i], randf_range(95, 285)), spd, "parry" if i == drops - 1 else "dodge")
 		await get_tree().create_timer(0.14 if state.is_cranked() else 0.20).timeout
 
 
 func pattern_closing_ring() -> void:
 	var count := 12 if state.is_cranked() else (8 if state.get_phase_index() == 2 else 6)
+	if state.is_overdrive(): count += 2
 	var radius := 76.0
 	var parry_slot := randi() % count
 	var center: Vector2 = player.position.clamp(Vector2(415, 135), Vector2(505, 225))
@@ -193,7 +195,7 @@ func pattern_closing_ring() -> void:
 	Engine.time_scale = 0.55
 
 	for i in range(count):
-		if state.is_game_over:
+		if state.attacks_stopped():
 			Engine.time_scale = prev_time_scale
 			return
 		var slot_offset := (TAU / count) * i
@@ -206,12 +208,12 @@ func pattern_closing_ring() -> void:
 		await get_tree().create_timer(0.12 if state.is_cranked() else 0.14, true, false, true).timeout
 
 	Engine.time_scale = 1.0
-	if state.is_game_over: return
+	if state.attacks_stopped(): return
 
 	var spin_elapsed := 0.0
 	var spin_duration := 3.0
 	var spin_speed := spin_dir * (3.2 if state.is_cranked() else 2.4)
-	while spin_elapsed < spin_duration and not state.is_game_over:
+	while spin_elapsed < spin_duration and not state.attacks_stopped():
 		var dt := get_process_delta_time()
 		spin_elapsed += dt
 		ring_angle += spin_speed * dt
@@ -221,9 +223,9 @@ func pattern_closing_ring() -> void:
 				entry["node"].position = center + Vector2(cos(a), sin(a)) * radius
 		await get_tree().process_frame
 
-	if state.is_game_over: return
+	if state.attacks_stopped(): return
 	await get_tree().create_timer(0.35 if state.is_cranked() else 0.45).timeout
-	if state.is_game_over: return
+	if state.attacks_stopped(): return
 
 	var tele_dur := state.get_telegraph_duration()
 	for entry in ring_projs:
@@ -234,7 +236,7 @@ func pattern_closing_ring() -> void:
 			spawn_line_telegraph(entry["node"].position, out_dir, 280.0, tele_dur, get_telegraph_color(entry["type"]))
 
 	await get_tree().create_timer(tele_dur).timeout
-	if state.is_game_over: return
+	if state.attacks_stopped(): return
 
 	var burst_spd := state.get_base_projectile_speed()
 	for entry in ring_projs:
@@ -244,9 +246,10 @@ func pattern_closing_ring() -> void:
 
 func pattern_aimed_volley() -> void:
 	var shots := 10 if state.is_cranked() else (5 if state.get_phase_index() == 2 else 4)
+	if state.is_overdrive(): shots += 4
 	var tele_dur := state.get_telegraph_duration()
 	for i in range(shots):
-		if state.is_game_over: return
+		if state.attacks_stopped(): return
 		var pos := Vector2.ZERO
 		match randi() % 4:
 			0: pos = Vector2(randf_range(325, 595), 40.0)
@@ -260,9 +263,11 @@ func pattern_aimed_volley() -> void:
 		proj.setup(Vector2.ZERO, 0.0, t)
 		var aim_dir: Vector2 = (player.position - pos).normalized()
 		spawn_line_telegraph(pos, aim_dir, 280.0, tele_dur, get_telegraph_color(t))
+		var proj_ref: WeakRef = weakref(proj)
 		get_tree().create_timer(tele_dur).timeout.connect(func():
-			if is_instance_valid(proj) and not proj.is_reflected and not state.is_game_over:
-				proj.setup(aim_dir, state.get_base_projectile_speed() * 1.15, t)
+			var waiting = proj_ref.get_ref()
+			if waiting and not waiting.is_reflected and not state.attacks_stopped():
+				waiting.setup(aim_dir, state.get_base_projectile_speed() * 1.15, t)
 		)
 		await get_tree().create_timer(0.16 if state.is_cranked() else 0.24).timeout
 
@@ -288,7 +293,7 @@ func telegraph_drop(pos: Vector2, spd: float, type: String) -> void:
 	await get_tree().create_timer(fall_time).timeout
 	if is_instance_valid(gap_circle):
 		gap_circle.queue_free()
-	if state.is_game_over:
+	if state.attacks_stopped():
 		return
 
 	var p = PROJECTILE_SCENE.instantiate()

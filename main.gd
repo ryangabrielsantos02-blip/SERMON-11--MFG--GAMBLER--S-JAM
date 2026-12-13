@@ -1,22 +1,16 @@
 extends Control
-# main scene: wires everything together.
-# rules/data -> GameState, attacks -> AttackPatterns, visuals -> Effects, briefing -> TutorialWindows, pause -> PauseWindow
+# main scene: the coordinator. it wires the pieces together and resolves hits/parries.
+# rules/data -> GameState        attacks -> AttackPatterns     visuals -> Effects
+# boy -> PlayerController        nanay's lines -> NanayDialogue
+# hearts/labels -> Hud           win/lose panel -> EndScreen
+# briefing -> TutorialWindows    pause -> PauseWindow
 
 @onready var background = $Background
 @onready var arena_box = $ArenaBox
 @onready var nanay_box = $NanayBox
 @onready var player = $Player
-@onready var parry_shield = $Player/ParryShield
-@onready var dialogue_label = $DialogueBox/DialogueLabel
-@onready var nanay_hp_label = $NanayHPLabel
 @onready var camera = $Camera2D
-@onready var hud_stats_label = $HudStatsLabel
-@onready var end_panel = $EndPanel
-@onready var end_title = $EndPanel/VBox/EndTitle
-@onready var end_stats = $EndPanel/VBox/EndStats
-@onready var retry_btn = $EndPanel/VBox/Buttons/RetryButton
 @onready var tutorial_windows = $TutorialWindows
-@onready var back_btn = $EndPanel/VBox/Buttons/BackButton
 
 @onready var swing_sound = $SwingSound
 @onready var parry_sound = $ParrySound
@@ -24,44 +18,39 @@ extends Control
 @onready var heal_sound = $HealSound
 @onready var win_sound = $WinSound
 @onready var bgm_player = $BGMPlayer
-@onready var nanay_voice = get_node_or_null("NanayVoice")
-
 
 var bgm_phase1 = preload("res://audio/battle1.ogg")
 var bgm_phase2 = preload("res://audio/battle2.ogg")
 var bgm_phase3 = preload("res://audio/battle3.ogg")
 
-const ARENA_MIN = Vector2(322, 42)
-const ARENA_MAX = Vector2(598, 318)
-const NANAY_BASE_POS = Vector2(30, 30)
-const NANAY_BASE_SCALE := Vector2(1.281, 1.305)
-
 var state := GameState.new()
 var effects: Effects
 var patterns: AttackPatterns
 var pause_window: PauseWindow
-var _dialogue_tween: Tween
+var dialogue: NanayDialogue
+var hud: Hud
+var end_screen: EndScreen
+var controller: PlayerController
 
-var invuln_timer: float = 0.0
 var shake_timer: float = 0.0
 var hitstop_timer: float = 0.0
-var afterimage_timer: float = 0.0
 var spark_timer: float = 0.0
-var is_parrying: bool = false
-var parry_timer: float = 0.0
-var parry_cooldown: float = 0.0
 var spawn_timer: float = 0.8
 
-var sermons = [
+# the exit door (opens at sermon 11 after GameState.ESCAPE_TIME)
+const DOOR_RECT := Rect2(574, 150, 26, 60)
+const DOOR_HOLD_TIME := 0.8      # stand in it this long, so you can't leave by accident
+const ESCAPE_BONUS := 1100
+const DOOR_OPEN_TIME := 10.0      # seconds to decide before the door is gone
+var door_closed: bool = false
+var last_count: int = 0
+const CHATTER_DELAY := 5.0       # seconds between her endless mode lines
+var chatter_timer: float = CHATTER_DELAY
+var overdrive_announced: bool = false
+var door: Node2D
+var door_fill: ColorRect
+var door_hold: float = 0.0
 
-	"STILL ON THAT COMPUTER?! The plates miss you na!",
-	"DO YOU KNOW WHAT TIME IT IS?! Even the rooster is confused!",
-	"IF I SEE THAT ONE MORE TIME, it's going on a vacation!",
-	"YOU DID EVERYTHING EXCEPT WHAT I ASKED today!",
-	"DON'T GIVE ME THAT ATTITUDE! I'm still the boss here ha!",
-	"ZERO CHORES DONE, 100% SCREEN TIME! Unbelievable!"
-	
-]
 
 func _ready():
 	get_tree().paused = false
@@ -80,15 +69,27 @@ func _ready():
 	pause_window.resume_requested.connect(set_paused.bind(false))
 	pause_window.menu_requested.connect(exit_to_menu)
 
-	# end screen lives in the scene, just keep it hidden for now
-	end_panel.visible = false
-	retry_btn.pressed.connect(func():
+	dialogue = NanayDialogue.new()
+	add_child(dialogue)
+	# NanayVoice is optional, the game still runs without it
+	dialogue.setup($DialogueBox/DialogueLabel, get_node_or_null("NanayVoice"), state)
+
+	hud = Hud.new()
+	add_child(hud)
+	hud.setup(state, nanay_box, get_node_or_null("PlayerHearts"), $NanayHPLabel, $HudStatsLabel)
+
+	end_screen = EndScreen.new()
+	add_child(end_screen)
+	end_screen.setup($EndPanel, $EndPanel/VBox/EndTitle, $EndPanel/VBox/EndStats, $EndPanel/VBox/Buttons/RetryButton, $EndPanel/VBox/Buttons/BackButton)
+	end_screen.retry_requested.connect(func():
 		Engine.set_meta("skip_controls", true)
 		get_tree().reload_current_scene()
 	)
-	back_btn.pressed.connect(exit_to_menu)
+	end_screen.menu_requested.connect(exit_to_menu)
 
-	$NanayBox/NanaySprite.scale = NANAY_BASE_SCALE
+	controller = PlayerController.new()
+	add_child(controller)
+	controller.setup(player, $Player/PlayerSprite, $Player/ParryShield, swing_sound, state, effects)
 
 	if GameSettings.is_cranked_mode:
 		state.sermon_level = 11
@@ -171,68 +172,128 @@ func _process(delta):
 		return
 
 	if state.battle_started:
-		if state.tick(delta):
-			trigger_end_game(true)
-			return
+		state.tick(delta)
 		update_hud()
 
+	# camera shake: softer in the final phase, it was getting dizzy
 	if shake_timer > 0:
 		shake_timer -= delta
-		camera.offset = Vector2(randf_range(-5, 5), randf_range(-5, 5))
+		var shake_amp := 2.0 if state.is_cranked() else 5.0
+		camera.offset = Vector2(randf_range(-shake_amp, shake_amp), randf_range(-shake_amp, shake_amp))
 	elif state.is_cranked():
 		var amp := lerpf(0.4, 1.2, state.get_cranked_ramp())
 		camera.offset = Vector2(randf_range(-amp, amp), randf_range(-amp, amp))
 	else:
 		camera.offset = Vector2.ZERO
 
-	if invuln_timer > 0:
-		invuln_timer -= delta
-		player.visible = Engine.get_frames_drawn() % 6 < 3
-	else:
-		player.visible = true
-
-	var spd = 190.0 + (state.sermon_level * 6.0)
-	var input_dir = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-	player.position = (player.position + input_dir * spd * delta).clamp(ARENA_MIN, ARENA_MAX)
-	update_player_animation(input_dir)
-
-	if input_dir != Vector2.ZERO and state.sermon_level >= 7:
-		afterimage_timer -= delta
-		if afterimage_timer <= 0.0:
-			effects.spawn_afterimage($Player/PlayerSprite, state.is_cranked())
-			afterimage_timer = 0.05 if state.is_cranked() else 0.09
+	controller.step(delta)
 
 	if state.is_cranked():
 		spark_timer -= delta
 		if spark_timer <= 0.0:
-			effects.spawn_burst(NANAY_BASE_POS + Vector2(randf_range(10, 240), randf_range(10, 140)), Color("#fcd116"), 7)
+			effects.spawn_burst(Hud.NANAY_BASE_POS + Vector2(randf_range(10, 240), randf_range(10, 140)), Color("#fcd116"), 7)
 			spark_timer = 0.20
 
-	if parry_cooldown > 0:
-		parry_cooldown -= delta
-	var parry_pressed := Input.is_action_just_pressed("ui_accept") or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
-	if parry_pressed and parry_cooldown <= 0 and not is_parrying:
-		is_parrying = true
-		parry_timer = 0.32 if state.is_cranked() else 0.25
-		parry_cooldown = 0.42
-		parry_shield.visible = true
-		swing_sound.play()
-		parry_shield.scale = Vector2(1.25, 1.25)
-		create_tween().tween_property(parry_shield, "scale", Vector2.ONE, 0.15)
-
-	if is_parrying:
-		parry_timer -= delta
-		if parry_timer <= 0:
-			is_parrying = false
-			parry_shield.visible = false
-
-	if state.battle_started and not patterns.is_busy and patterns.count_active_projectiles() == 0:
+	if state.battle_started and not state.truce and not patterns.is_busy and patterns.count_active_projectiles() == 0:
 		spawn_timer -= delta
 		if spawn_timer <= 0:
 			patterns.run_next_pattern()
 			spawn_timer = state.get_spawn_delay()
 
 	check_projectile_hits()
+	check_exit_door(delta)
+	update_chatter(delta)
+
+# once the door is gone, she keeps going with new lines
+func update_chatter(delta: float) -> void:
+	if state.is_game_over or not state.battle_started or not door_closed:
+		return
+	if state.is_overdrive() and not overdrive_announced:
+		overdrive_announced = true
+		effects.spawn_center_callout("NO MERCY!!", Color("#ce1126"), 1.2)
+		dialogue.say("THAT'S IT! I'M CALLING YOUR FATHER!")
+		chatter_timer = CHATTER_DELAY
+	chatter_timer -= delta
+	if chatter_timer <= 0.0:
+		dialogue.say_endless()
+		chatter_timer = CHATTER_DELAY
+
+func check_exit_door(delta: float) -> void:
+	if state.is_game_over or not state.battle_started or not state.is_exit_open() or door_closed:
+		return
+	if door == null:
+		open_exit_door()
+
+	var time_left := GameState.ESCAPE_TIME + DOOR_OPEN_TIME - state.survive_time
+	# don't slam it on someone who is already leaving
+	if time_left <= 0.0 and not DOOR_RECT.has_point(player.position):
+		close_exit_door()
+		return
+	# 3, 2, 1 in the middle of the screen, door blinking with it
+	var count := ceili(time_left)
+	if count >= 1 and count <= 3 and count != last_count:
+		last_count = count
+		effects.spawn_center_callout(str(count), Color("#ce1126"), 0.9)
+	door.visible = time_left > 3.0 or int(time_left * 8.0) % 2 == 0
+
+	if DOOR_RECT.has_point(player.position):
+		door_hold += delta
+	else:
+		door_hold = 0.0
+
+	var ratio := clampf(door_hold / DOOR_HOLD_TIME, 0.0, 1.0)
+	door_fill.size.y = DOOR_RECT.size.y * ratio
+	door_fill.position.y = DOOR_RECT.end.y - door_fill.size.y
+
+	if door_hold >= DOOR_HOLD_TIME:
+		add_score(ESCAPE_BONUS)
+		end_run(true)
+
+# wipes the incoming attacks so the player can choose in peace
+func start_truce() -> void:
+	state.truce = true
+	for c in get_children():
+		if c is Area2D and c.item_type != "heal" and not c.is_reflected:
+			effects.spawn_burst(c.position, Color("#fff8e7"), 6)
+			c.queue_free()
+
+func open_exit_door() -> void:
+	start_truce()
+	door = Node2D.new()
+	add_child(door)
+	move_child(door, player.get_index())  # behind the boy
+
+	door.add_child(_door_rect(DOOR_RECT.grow(3), Color("#fcd116")))
+	door.add_child(_door_rect(DOOR_RECT, Color("#181110")))
+	door_fill = _door_rect(Rect2(DOOR_RECT.position.x, DOOR_RECT.end.y, DOOR_RECT.size.x, 0), Color("#2ecc71"))
+	door.add_child(door_fill)
+
+	var lbl := Label.new()
+	lbl.text = "EXIT"
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.size = Vector2(60, 20)
+	lbl.position = Vector2(DOOR_RECT.get_center().x - 30.0, DOOR_RECT.position.y - 24.0)
+	lbl.add_theme_color_override("font_color", Color("#2ecc71"))
+	door.add_child(lbl)
+
+	effects.spawn_center_callout("DOOR IS OPEN!", Color("#2ecc71"), 1.2)
+	dialogue.say("AND WHERE DO YOU THINK YOU'RE GOING?!")
+
+func close_exit_door() -> void:
+	door_closed = true
+	state.truce = false
+	spawn_timer = 1.0  # a short breather before the attacks return
+	door_hold = 0.0
+	door.queue_free()
+	dialogue.say("GOOD. NOW LISTEN TO ME!")
+
+func _door_rect(area: Rect2, col: Color) -> ColorRect:
+	var box := ColorRect.new()
+	box.position = area.position
+	box.size = area.size
+	box.color = col
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return box
 
 func check_projectile_hits():
 	for c in get_children():
@@ -240,7 +301,7 @@ func check_projectile_hits():
 			if c.is_reflected:
 				if c.position.x <= 265.0:
 					effects.spawn_burst(c.position, Color("#fcd116"), 14)
-					recoil_nanay()
+					hud.recoil_nanay()
 					add_score(75)
 					effects.spawn_text("+75 HIT!", Vector2(240, c.position.y - 12), Color("#fcd116"))
 					c.queue_free()
@@ -254,27 +315,26 @@ func check_projectile_hits():
 						add_score(50)
 						update_ui()
 						effects.spawn_text("+1 HP! +50", player.position + Vector2(0, -16), Color("#2ecc71"))
-						show_sermon_text("SARAP! +1 HP (CANDY)!", 0.35)
 					else:
 						add_score(75)
 						effects.spawn_text("FULL HP! +75", player.position + Vector2(0, -16), Color("#2ecc71"))
-				elif is_parrying and c.item_type == "parry":
+				elif controller.is_parrying and c.item_type == "parry":
 					on_parry_success(c)
-				elif invuln_timer <= 0.0:
+				elif controller.invuln_timer <= 0.0:
 					c.queue_free()
 					var lost_streak := state.parry_streak >= 2
 					state.take_hit()
-					invuln_timer = 1.0
+					controller.start_invuln(1.0)
 					hitstop_timer = 0.07
-					shake_timer = 0.25
+					shake_timer = 0.18
 					hurt_sound.play()
 					effects.spawn_burst(player.position, Color("#ce1126"))
 					effects.flash_arena(Color(1.8, 0.5, 0.5))
 					effects.spawn_text("STREAK LOST!" if lost_streak else "ARAY! -1 HP", player.position + Vector2(0, -18), Color("#ce1126"))
 					update_ui()
-					show_sermon_text("SAPUL KA! (" + str(state.player_hp) + " HP LEFT)", 0.35)
+					dialogue.flash_hit("SAPUL KA! (" + str(state.player_hp) + " HP LEFT)")
 					if state.is_dead():
-						trigger_end_game(false)
+						trigger_game_over()
 
 func on_parry_success(c) -> void:
 	c.is_reflected = true
@@ -307,74 +367,40 @@ func on_parry_success(c) -> void:
 		if state.is_cranked():
 			trigger_cranked_to_11(true)
 		else:
-			show_sermon_text(sermons.pick_random(), 0.55)
+			dialogue.say_sermon()
 	else:
-		show_sermon_text("GOLDEN COUNTER! SURVIVE THE 20s TIMER!", 0.45)
-
-func recoil_nanay():
-	nanay_box.position = NANAY_BASE_POS + Vector2(-12, 0)
-	nanay_box.modulate = Color(2.0, 2.0, 2.0)
-	var t = create_tween()
-	t.set_parallel(true)
-	t.tween_property(nanay_box, "position", NANAY_BASE_POS, 0.2)
-	t.tween_property(nanay_box, "modulate", Color.WHITE, 0.2)
+		dialogue.say_golden_counter_once()
 
 func trigger_cranked_to_11(show_banner: bool = true):
 	state.start_cranked_timer()
 	background.color = Color("#360b0b")
 
-	show_sermon_text("SERMON LEVEL 11!! SURVIVE FOR " + str(int(GameState.CRANKED_SURVIVAL_TIME)) + " SECONDS!!", 0.6)
+	dialogue.say("SERMON LEVEL 11!! SURVIVE AS LONG AS YOU CAN!!", 0.6, show_banner)
 	if show_banner:
 		effects.spawn_center_callout("CRANKED TO 11!!", Color("#ce1126"), 0.85)
 
-# hud text: sermon, score and the timer
 func update_hud() -> void:
-	var line := "SERMON: " + str(state.sermon_level) + " / 11   SCORE: " + str(state.score) + "   "
-	if state.is_cranked():
-		line += "SURVIVE: " + str(snappedf(state.cranked_timer, 0.1)) + "s"
-		hud_stats_label.add_theme_color_override("font_color", Color("#ce1126"))
-	else:
-		line += "TIME: " + str(snappedf(state.run_time, 0.1)) + "s"
-		hud_stats_label.add_theme_color_override("font_color", Color("#fff8e7"))
-	hud_stats_label.text = line
+	hud.update_text()
 
+# hearts, labels, nanay's animation + the music for this level
 func update_ui():
-	if has_node("PlayerHearts"):
-		var slots = $PlayerHearts.get_children()
-		for i in range(slots.size()):
-			var heart_anim: AnimatedSprite2D = slots[i].get_child(0)
-			if i < state.player_hp:
-				heart_anim.play("full")
-			else:
-				heart_anim.play("empty")
+	hud.refresh()
 
-	nanay_hp_label.text = "SERMON LEVEL: " + str(state.sermon_level) + " / 11"
-	update_hud()
-
-	# which bgm + nanay animation for this level
 	var target_bgm = bgm_phase1
-	var target_anim := "phase1"
-
 	if state.sermon_level >= 11:
 		target_bgm = bgm_phase3
-		target_anim = "phase3"
 	elif state.sermon_level >= 6:
 		target_bgm = bgm_phase2
-		target_anim = "phase2"
-
-	if has_node("NanayBox/NanaySprite"):
-		var nanay_sprite: AnimatedSprite2D = $NanayBox/NanaySprite
-		if nanay_sprite.animation != target_anim:
-			nanay_sprite.play(target_anim)
-			# quick bounce on phase change, then back to normal size
-			nanay_sprite.scale = NANAY_BASE_SCALE * 1.06
-			create_tween().tween_property(nanay_sprite, "scale", NANAY_BASE_SCALE, 0.2).set_trans(Tween.TRANS_BACK)
 
 	if not state.is_game_over and bgm_player and bgm_player.stream != target_bgm:
 		bgm_player.stream = target_bgm
 		bgm_player.play()
 
-func trigger_end_game(won: bool):
+func trigger_game_over():
+	end_run(false)
+
+# the run is over, either grounded or out the door
+func end_run(escaped: bool) -> void:
 	if state.is_game_over:
 		return
 	state.is_game_over = true
@@ -389,61 +415,19 @@ func trigger_end_game(won: bool):
 
 	if state.score > GameSettings.best_score:
 		GameSettings.best_score = state.score
-
-	if won and state.run_time > 0.0:
-		if GameSettings.best_clear_time < 0.0 or state.run_time < GameSettings.best_clear_time:
-			GameSettings.best_clear_time = state.run_time
+	if escaped and (GameSettings.best_escape_time < 0.0 or state.run_time < GameSettings.best_escape_time):
+		GameSettings.best_escape_time = state.run_time
+	# best_clear_time now holds the longest survival at sermon 11 (-1 = none yet)
+	if state.survive_time > 0.0 and state.survive_time > GameSettings.best_clear_time:
+		GameSettings.best_clear_time = state.survive_time
 
 	if bgm_player: bgm_player.stop()
 	for c in get_children():
 		if c is Area2D: c.queue_free()
 
-	var time_str := str(snappedf(state.run_time, 0.1)) + "s"
-	end_stats.text = "TIME: " + time_str + "\nSCORE: " + str(state.score) + "\nBEST: " + str(GameSettings.best_score)
-	if won:
-		effects.trigger_juice_effect(1.22, 0.15, 0.65)
+	if escaped:
 		win_sound.play()
-		background.color = Color("#0d2618")
-		nanay_box.modulate = Color.WHITE
-		effects.spawn_burst(player.position, Color("#fcd116"), 28)
-		show_sermon_text("SUCCESSFULLY ESCAPED FROM NANAY'S SERMON!", 0.65)
-		end_title.text = "YOU ESCAPED!"
-		end_title.add_theme_color_override("font_color", Color("#fcd116"))
+		dialogue.say("HOY!! COME BACK HERE!!", 0.0, false)
 	else:
-		show_sermon_text("YOU ARE GROUNDED!", 0.45)
-		end_title.text = "YOU ARE GROUNDED!"
-		end_title.add_theme_color_override("font_color", Color("#ce1126"))
-
-	# wait a bit so mashing space doesn't skip the screen
-	await get_tree().create_timer(0.8, true, false, true).timeout
-	end_panel.visible = true
-	retry_btn.grab_focus()
-
-func update_player_animation(dir: Vector2) -> void:
-	if dir != Vector2.ZERO:
-		if abs(dir.x) > abs(dir.y):
-			$Player/PlayerSprite.play("walkleft" if dir.x < 0 else "walkright")
-		else:
-			$Player/PlayerSprite.play("walkdown" if dir.y > 0 else "walkup")
-	else:
-		$Player/PlayerSprite.play("idle")
-
-func show_sermon_text(msg: String, duration: float = 0.55) -> void:
-	dialogue_label.text = msg
-	dialogue_label.visible_characters = 0
-	if is_instance_valid(_dialogue_tween):
-		_dialogue_tween.kill()
-
-	var total_chars := msg.length()
-	if total_chars == 0:
-		return
-
-	_dialogue_tween = create_tween()
-	_dialogue_tween.tween_method(func(count: int):
-		if count > dialogue_label.visible_characters:
-			dialogue_label.visible_characters = count
-			var ch := msg[count - 1]
-			if nanay_voice and ch != " " and count % 2 == 0:
-				nanay_voice.pitch_scale = randf_range(0.95, 1.12)
-				nanay_voice.play()
-	, 0, total_chars, duration)
+		dialogue.say("YOU ARE GROUNDED!", 0.0, false)
+	end_screen.show_result(state.sermon_level, state.survive_time, state.score, GameSettings.best_clear_time, escaped, state.run_time, GameSettings.best_escape_time)

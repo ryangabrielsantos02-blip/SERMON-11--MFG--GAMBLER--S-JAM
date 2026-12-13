@@ -31,7 +31,7 @@ func _open_tutorial_window() -> void:
 		"DODGE: Move to avoid Nanay's incoming tsinelas and hangers.\n"
 		+ "PARRY: Time your parry on GOLDEN hangers to counter and push Nanay's Sermon Level toward 11.\n"
 		+ "HEAL: Grab heal items to restore hearts\n"
-		+ "FINALE: Reach Sermon 11 and survive the 20s timer to escape!"
+		+ "FINALE: Last 20s at Sermon 11 for a 10s safe exit. Leave or stay!"
 	)
 	tutorial_panel = _create_styled_panel("HOW TO SURVIVE", tutorial_body, "GOT IT!", _on_confirmed)
 

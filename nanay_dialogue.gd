@@ -13,6 +13,19 @@ var sermons = [
 	
 ]
 
+# endless mode, after the exit door is gone. goes through them in order, then repeats
+var endless_lines = [
+	"You had your chance to leave. Now SIT!",
+	"And ANOTHER thing! Your room looks like a typhoon hit it!",
+	"Your cousin washes the dishes WITHOUT being asked!",
+	"When I was your age, we had NO wifi and we were fine!",
+	"Do you think money grows on the mango tree?!",
+	"Don't you roll your eyes at me! I saw that!",
+	"You really want it ha!? JUST YOU WAIT!",
+	"I'm not angry. I'm just... NO, I AM ANGRY!"
+]
+var _endless_index: int = 0
+
 var label: Label
 var voice  # AudioStreamPlayer, or null if the node isn't in the scene
 var state: GameState
@@ -57,12 +70,17 @@ func say_sermon() -> void:
 	say(sermons.pick_random(), 0.55)
 
 
+func say_endless() -> void:
+	say(endless_lines[_endless_index % endless_lines.size()], 0.55)
+	_endless_index += 1
+
+
 # only says this the first time, after that the box just stays on it
 func say_golden_counter_once() -> void:
 	if _golden_shown:
 		return
 	_golden_shown = true
-	say("GOLDEN COUNTER! SURVIVE THE TIMER!", 0.45, false)
+	say("GOLDEN COUNTER! KEEP SURVIVING!", 0.45, false)
 
 
 # "SAPUL KA!" shows for a moment, then nanay's last line comes back (no typing, no sound)
