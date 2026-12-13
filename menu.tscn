@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" uid="uid://bl8drtwo4d44" path="res://art/nanay/nanay_2.png" id="7_oxnod"]
 [ext_resource type="Texture2D" uid="uid://ci00h2s5kh5ya" path="res://art/nanay/nanay_3.png" id="8_gd0jp"]
 [ext_resource type="Texture2D" uid="uid://bp45g7svln2qw" path="res://art/nanay/nanay_4.png" id="9_4ndjb"]
+[ext_resource type="FontFile" uid="uid://bshchbpmpfltq" path="res://fonts/LazyFox Pixel Font 3.ttf" id="13_jspdm"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_3ls4m"]
 animations = [{
@@ -258,7 +259,8 @@ offset_top = 55.0
 offset_right = 600.0
 offset_bottom = 121.0
 theme_override_colors/font_color = Color(0.9882353, 0.81960785, 0.08627451, 1)
-theme_override_font_sizes/font_size = 82
+theme_override_fonts/font = ExtResource("13_jspdm")
+theme_override_font_sizes/font_size = 63
 text = "SERMON LEVEL 11"
 horizontal_alignment = 1
 

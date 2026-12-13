@@ -22,6 +22,13 @@ func hide_window() -> void:
 	if is_instance_valid(panel):
 		panel.visible = false
 
+func _input(event: InputEvent) -> void:
+	if is_instance_valid(panel) and panel.visible:
+		if event.is_action_pressed("ui_cancel") and not event.is_echo():
+			get_viewport().set_input_as_handled()
+			resume_requested.emit()
+
+
 func _build_panel() -> void:
 	if is_instance_valid(panel):
 		panel.queue_free()

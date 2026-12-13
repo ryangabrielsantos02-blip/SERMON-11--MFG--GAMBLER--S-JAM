@@ -20,6 +20,7 @@
 [ext_resource type="Texture2D" uid="uid://u48qjt8rjedy" path="res://art/nanay/angry.png" id="8_getpj"]
 [ext_resource type="Texture2D" uid="uid://do2fewfjj807i" path="res://art/nanay/max.png" id="9_ryguw"]
 [ext_resource type="Texture2D" uid="uid://d1dcq16qb8h15" path="res://art/ui/heart.png" id="9_vivmo"]
+[ext_resource type="FontFile" path="res://fonts/fibberish.ttf" id="10_lswn8"]
 [ext_resource type="Script" uid="uid://bg03ft47581jm" path="res://tutorial_windows.gd" id="21_getpj"]
 [ext_resource type="Script" uid="uid://b66y6bqysa0x1" path="res://pause_window.gd" id="22_ryguw"]
 [ext_resource type="AudioStream" uid="uid://dc527e2gjsmj8" path="res://audio/nanay_blip_1.ogg" id="23_0odxb"]
@@ -358,7 +359,7 @@ script = ExtResource("1_ig7tw")
 layout_mode = 1
 offset_right = 640.0
 offset_bottom = 360.0
-color = Color(0.37319577, 0.24797639, 0.19214913, 1)
+color = Color(0.24313726, 0.15294118, 0.11372549, 1)
 
 [node name="ArenaBox" type="Panel" parent="." unique_id=240622849]
 layout_mode = 0
@@ -591,9 +592,11 @@ offset_left = 15.0
 offset_top = 15.0
 offset_right = 237.0
 offset_bottom = 120.0
-theme_override_colors/font_color = Color(0.105882354, 0.07058824, 0.0627451, 1)
-theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.14117648, 0.09803922, 0.09019608, 1)
+theme_override_fonts/font = ExtResource("10_lswn8")
+theme_override_font_sizes/font_size = 26
 text = "OHO! YOU WANT TO TASTE MY SPECIAL PAMALO HA, GET OVER HERE!"
+horizontal_alignment = 3
 autowrap_mode = 2
 
 [node name="Player" type="CharacterBody2D" parent="." unique_id=8139184]
@@ -691,9 +694,9 @@ anchor_mode = 0
 
 [node name="HudStatsLabel" type="Label" parent="." unique_id=1759011644]
 layout_mode = 0
-offset_left = 20.0
+offset_left = 30.0
 offset_top = 6.0
-offset_right = 60.0
+offset_right = 70.0
 offset_bottom = 19.0
 theme_override_colors/font_color = Color(1, 0.972549, 0.90588236, 1)
 theme_override_colors/font_outline_color = Color(0.078431375, 0.050980393, 0.043137256, 1)
