@@ -67,17 +67,47 @@ func spawn_burst(pos: Vector2, col: Color, amt: int = 16) -> void:
 	get_tree().create_timer(0.5).timeout.connect(p.queue_free)
 
 
-func spawn_afterimage(pos: Vector2, cranked: bool) -> void:
-	var g := ColorRect.new()
-	g.size = Vector2(14, 14)
-	g.position = pos - Vector2(7, 7)
-	g.color = Color("#fcd116") if cranked else Color("#0038a8")
-	g.modulate.a = 0.55
-	g.z_index = 2
+# ghost trail: a flat-colored copy of the player's current frame.
+# blue normally, gold at sermon 11
+const GHOST_CODE := """
+shader_type canvas_item;
+uniform vec4 tint : source_color = vec4(1.0);
+void fragment() {
+	COLOR = vec4(tint.rgb, texture(TEXTURE, UV).a * tint.a);
+}
+"""
+var _ghost_shader: Shader
+
+
+func spawn_afterimage(sprite: AnimatedSprite2D, cranked: bool) -> void:
+	var tex := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	if tex == null:
+		return
+	if _ghost_shader == null:
+		_ghost_shader = Shader.new()
+		_ghost_shader.code = GHOST_CODE
+
+	var col := Color("#fcd116") if cranked else Color("#0038a8")
+	var mat := ShaderMaterial.new()
+	mat.shader = _ghost_shader
+	mat.set_shader_parameter("tint", Color(col.r, col.g, col.b, 0.5))
+
+	var g := Sprite2D.new()
+	g.texture = tex
+	g.centered = sprite.centered
+	g.offset = sprite.offset
+	g.flip_h = sprite.flip_h
+	g.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	g.material = mat
 	host.add_child(g)
+	g.global_position = sprite.global_position
+	g.global_scale = sprite.global_scale
+	# sit right behind the player, above the room
+	host.move_child(g, sprite.get_parent().get_index())
+
 	var t := create_tween()
-	t.tween_property(g, "modulate:a", 0.0, 0.22)
-	t.chain().tween_callback(g.queue_free)
+	t.tween_property(mat, "shader_parameter/tint", Color(col.r, col.g, col.b, 0.0), 0.28)
+	t.tween_callback(g.queue_free)
 
 
 func spawn_shockwave(pos: Vector2) -> void:

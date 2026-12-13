@@ -1,22 +1,16 @@
 extends Control
-# main scene: wires everything together.
-# rules/data -> GameState, attacks -> AttackPatterns, visuals -> Effects, briefing -> TutorialWindows, pause -> PauseWindow
+# main scene: the coordinator. it wires the pieces together and resolves hits/parries.
+# rules/data -> GameState        attacks -> AttackPatterns     visuals -> Effects
+# boy -> PlayerController        nanay's lines -> NanayDialogue
+# hearts/labels -> Hud           win/lose panel -> EndScreen
+# briefing -> TutorialWindows    pause -> PauseWindow
 
 @onready var background = $Background
 @onready var arena_box = $ArenaBox
 @onready var nanay_box = $NanayBox
 @onready var player = $Player
-@onready var parry_shield = $Player/ParryShield
-@onready var dialogue_label = $DialogueBox/DialogueLabel
-@onready var nanay_hp_label = $NanayHPLabel
 @onready var camera = $Camera2D
-@onready var hud_stats_label = $HudStatsLabel
-@onready var end_panel = $EndPanel
-@onready var end_title = $EndPanel/VBox/EndTitle
-@onready var end_stats = $EndPanel/VBox/EndStats
-@onready var retry_btn = $EndPanel/VBox/Buttons/RetryButton
 @onready var tutorial_windows = $TutorialWindows
-@onready var back_btn = $EndPanel/VBox/Buttons/BackButton
 
 @onready var swing_sound = $SwingSound
 @onready var parry_sound = $ParrySound
@@ -29,36 +23,20 @@ var bgm_phase1 = preload("res://audio/battle1.ogg")
 var bgm_phase2 = preload("res://audio/battle2.ogg")
 var bgm_phase3 = preload("res://audio/battle3.ogg")
 
-const ARENA_MIN = Vector2(322, 42)
-const ARENA_MAX = Vector2(598, 318)
-const NANAY_BASE_POS = Vector2(30, 30)
-const NANAY_BASE_SCALE := Vector2(1.281, 1.305)
-
 var state := GameState.new()
 var effects: Effects
 var patterns: AttackPatterns
 var pause_window: PauseWindow
+var dialogue: NanayDialogue
+var hud: Hud
+var end_screen: EndScreen
+var controller: PlayerController
 
-var invuln_timer: float = 0.0
 var shake_timer: float = 0.0
 var hitstop_timer: float = 0.0
-var afterimage_timer: float = 0.0
 var spark_timer: float = 0.0
-var is_parrying: bool = false
-var parry_timer: float = 0.0
-var parry_cooldown: float = 0.0
 var spawn_timer: float = 0.8
 
-var sermons = [
-
-	"STILL ON THAT COMPUTER?! The plates miss you na!",
-	"DO YOU KNOW WHAT TIME IT IS?! Even the rooster is confused!",
-	"IF I SEE THAT ONE MORE TIME, it's going on a vacation!",
-	"YOU DID EVERYTHING EXCEPT WHAT I ASKED today!",
-	"DON'T GIVE ME THAT ATTITUDE! I'm still the boss here ha!",
-	"ZERO CHORES DONE, 100% SCREEN TIME! Unbelievable!"
-	
-]
 
 func _ready():
 	get_tree().paused = false
@@ -75,30 +53,29 @@ func _ready():
 	pause_window = PauseWindow.new()
 	add_child(pause_window)
 	pause_window.resume_requested.connect(set_paused.bind(false))
-	pause_window.menu_requested.connect(func():
-		Engine.set_meta("skip_controls", false)
-		get_tree().paused = false
-		state.battle_started = false
-		if is_instance_valid(patterns):
-			patterns.is_busy = false
-			patterns.set_process(false)
-			patterns.set_physics_process(false)
-			patterns.queue_free()
-		get_tree().change_scene_to_file("res://menu.tscn")
-	)
+	pause_window.menu_requested.connect(exit_to_menu)
 
-	# end screen lives in the scene, just keep it hidden for now
-	end_panel.visible = false
-	retry_btn.pressed.connect(func():
+	dialogue = NanayDialogue.new()
+	add_child(dialogue)
+	# NanayVoice is optional, the game still runs without it
+	dialogue.setup($DialogueBox/DialogueLabel, get_node_or_null("NanayVoice"), state)
+
+	hud = Hud.new()
+	add_child(hud)
+	hud.setup(state, nanay_box, get_node_or_null("PlayerHearts"), $NanayHPLabel, $HudStatsLabel)
+
+	end_screen = EndScreen.new()
+	add_child(end_screen)
+	end_screen.setup($EndPanel, $EndPanel/VBox/EndTitle, $EndPanel/VBox/EndStats, $EndPanel/VBox/Buttons/RetryButton, $EndPanel/VBox/Buttons/BackButton)
+	end_screen.retry_requested.connect(func():
 		Engine.set_meta("skip_controls", true)
 		get_tree().reload_current_scene()
 	)
-	back_btn.pressed.connect(func():
-		Engine.set_meta("skip_controls", false)
-		get_tree().change_scene_to_file("res://menu.tscn")
-	)
+	end_screen.menu_requested.connect(exit_to_menu)
 
-	$NanayBox/NanaySprite.scale = NANAY_BASE_SCALE
+	controller = PlayerController.new()
+	add_child(controller)
+	controller.setup(player, $Player/PlayerSprite, $Player/ParryShield, swing_sound, state, effects)
 
 	if GameSettings.is_cranked_mode:
 		state.sermon_level = 11
@@ -112,6 +89,17 @@ func _ready():
 		play_start_countdown()
 	else:
 		start_briefing_flow()
+
+func exit_to_menu() -> void:
+	Engine.set_meta("skip_controls", false)
+	get_tree().paused = false
+	state.battle_started = false
+	if is_instance_valid(patterns):
+		patterns.is_busy = false
+		patterns.set_process(false)
+		patterns.set_physics_process(false)
+		patterns.queue_free()
+	get_tree().change_scene_to_file("res://menu.tscn")
 
 func start_briefing_flow() -> void:
 	state.showing_controls = true
@@ -175,54 +163,24 @@ func _process(delta):
 			return
 		update_hud()
 
+	# camera shake: softer in the final phase, it was getting dizzy
 	if shake_timer > 0:
 		shake_timer -= delta
-		camera.offset = Vector2(randf_range(-5, 5), randf_range(-5, 5))
+		var shake_amp := 2.0 if state.is_cranked() else 5.0
+		camera.offset = Vector2(randf_range(-shake_amp, shake_amp), randf_range(-shake_amp, shake_amp))
 	elif state.is_cranked():
-		camera.offset = Vector2(randf_range(-2.5, 2.5), randf_range(-2.5, 2.5))
+		var amp := lerpf(0.4, 1.2, state.get_cranked_ramp())
+		camera.offset = Vector2(randf_range(-amp, amp), randf_range(-amp, amp))
 	else:
 		camera.offset = Vector2.ZERO
 
-	if invuln_timer > 0:
-		invuln_timer -= delta
-		player.visible = Engine.get_frames_drawn() % 6 < 3
-	else:
-		player.visible = true
-
-	var spd = 190.0 + (state.sermon_level * 6.0)
-	var input_dir = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-	player.position = (player.position + input_dir * spd * delta).clamp(ARENA_MIN, ARENA_MAX)
-	update_player_animation(input_dir)
-
-	if input_dir != Vector2.ZERO and state.sermon_level >= 7:
-		afterimage_timer -= delta
-		if afterimage_timer <= 0.0:
-			effects.spawn_afterimage(player.position, state.is_cranked())
-			afterimage_timer = 0.05 if state.is_cranked() else 0.09
+	controller.step(delta)
 
 	if state.is_cranked():
 		spark_timer -= delta
 		if spark_timer <= 0.0:
-			effects.spawn_burst(NANAY_BASE_POS + Vector2(randf_range(10, 240), randf_range(10, 140)), Color("#fcd116"), 7)
+			effects.spawn_burst(Hud.NANAY_BASE_POS + Vector2(randf_range(10, 240), randf_range(10, 140)), Color("#fcd116"), 7)
 			spark_timer = 0.20
-
-	if parry_cooldown > 0:
-		parry_cooldown -= delta
-	var parry_pressed := Input.is_action_just_pressed("ui_accept") or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
-	if parry_pressed and parry_cooldown <= 0 and not is_parrying:
-		is_parrying = true
-		parry_timer = 0.32 if state.is_cranked() else 0.25
-		parry_cooldown = 0.42
-		parry_shield.visible = true
-		swing_sound.play()
-		parry_shield.scale = Vector2(1.25, 1.25)
-		create_tween().tween_property(parry_shield, "scale", Vector2.ONE, 0.15)
-
-	if is_parrying:
-		parry_timer -= delta
-		if parry_timer <= 0:
-			is_parrying = false
-			parry_shield.visible = false
 
 	if state.battle_started and not patterns.is_busy and patterns.count_active_projectiles() == 0:
 		spawn_timer -= delta
@@ -238,7 +196,7 @@ func check_projectile_hits():
 			if c.is_reflected:
 				if c.position.x <= 265.0:
 					effects.spawn_burst(c.position, Color("#fcd116"), 14)
-					recoil_nanay()
+					hud.recoil_nanay()
 					add_score(75)
 					effects.spawn_text("+75 HIT!", Vector2(240, c.position.y - 12), Color("#fcd116"))
 					c.queue_free()
@@ -252,25 +210,24 @@ func check_projectile_hits():
 						add_score(50)
 						update_ui()
 						effects.spawn_text("+1 HP! +50", player.position + Vector2(0, -16), Color("#2ecc71"))
-						dialogue_label.text = "SARAP! +1 HP (CANDY)!"
 					else:
 						add_score(75)
 						effects.spawn_text("FULL HP! +75", player.position + Vector2(0, -16), Color("#2ecc71"))
-				elif is_parrying and c.item_type == "parry":
+				elif controller.is_parrying and c.item_type == "parry":
 					on_parry_success(c)
-				elif invuln_timer <= 0.0:
+				elif controller.invuln_timer <= 0.0:
 					c.queue_free()
 					var lost_streak := state.parry_streak >= 2
 					state.take_hit()
-					invuln_timer = 1.0
+					controller.start_invuln(1.0)
 					hitstop_timer = 0.07
-					shake_timer = 0.25
+					shake_timer = 0.18
 					hurt_sound.play()
 					effects.spawn_burst(player.position, Color("#ce1126"))
 					effects.flash_arena(Color(1.8, 0.5, 0.5))
 					effects.spawn_text("STREAK LOST!" if lost_streak else "ARAY! -1 HP", player.position + Vector2(0, -18), Color("#ce1126"))
 					update_ui()
-					dialogue_label.text = "SAPUL KA! (" + str(state.player_hp) + " HP LEFT)"
+					dialogue.flash_hit("SAPUL KA! (" + str(state.player_hp) + " HP LEFT)")
 					if state.is_dead():
 						trigger_end_game(false)
 
@@ -305,75 +262,35 @@ func on_parry_success(c) -> void:
 		if state.is_cranked():
 			trigger_cranked_to_11(true)
 		else:
-			dialogue_label.text = sermons.pick_random()
+			dialogue.say_sermon()
 	else:
-		dialogue_label.text = "GOLDEN COUNTER! SURVIVE THE TIMER!"
-
-func recoil_nanay():
-	nanay_box.position = NANAY_BASE_POS + Vector2(-12, 0)
-	nanay_box.modulate = Color(2.0, 2.0, 2.0)
-	var t = create_tween()
-	t.set_parallel(true)
-	t.tween_property(nanay_box, "position", NANAY_BASE_POS, 0.2)
-	t.tween_property(nanay_box, "modulate", Color.WHITE, 0.2)
+		dialogue.say_golden_counter_once()
 
 func trigger_cranked_to_11(show_banner: bool = true):
 	state.start_cranked_timer()
 	background.color = Color("#360b0b")
-	
-	dialogue_label.text = "SERMON LEVEL 11!! SURVIVE FOR " + str(int(GameState.CRANKED_SURVIVAL_TIME)) + " SECONDS!!"
+
+	dialogue.say("SERMON LEVEL 11!! SURVIVE FOR " + str(int(GameState.CRANKED_SURVIVAL_TIME)) + " SECONDS!!", 0.6, show_banner)
 	if show_banner:
 		effects.spawn_center_callout("CRANKED TO 11!!", Color("#ce1126"), 0.85)
 
-# hud text: sermon, score and the timer
 func update_hud() -> void:
-	var line := "SERMON: " + str(state.sermon_level) + " / 11   SCORE: " + str(state.score) + "   "
-	if state.is_cranked():
-		line += "SURVIVE: " + str(snappedf(state.cranked_timer, 0.1)) + "s"
-		hud_stats_label.add_theme_color_override("font_color", Color("#ce1126"))
-	else:
-		line += "TIME: " + str(snappedf(state.run_time, 0.1)) + "s"
-		hud_stats_label.add_theme_color_override("font_color", Color("#fff8e7"))
-	hud_stats_label.text = line
+	hud.update_text()
 
+# hearts, labels, nanay's animation + the music for this level
 func update_ui():
-	if has_node("PlayerHearts"):
-		var slots = $PlayerHearts.get_children()
-		for i in range(slots.size()):
-			var heart_anim: AnimatedSprite2D = slots[i].get_child(0)
-			if i < state.player_hp:
-				heart_anim.play("full")
-			else:
-				heart_anim.play("empty")
-	
-	nanay_hp_label.text = "SERMON LEVEL: " + str(state.sermon_level) + " / 11"
-	update_hud()
-	
-	# which bgm + nanay animation for this level
+	hud.refresh()
+
 	var target_bgm = bgm_phase1
-	var target_anim := "phase1"
-	
 	if state.sermon_level >= 11:
 		target_bgm = bgm_phase3
-		target_anim = "phase3"
 	elif state.sermon_level >= 6:
 		target_bgm = bgm_phase2
-		target_anim = "phase2"
-		
-	if has_node("NanayBox/NanaySprite"):
-		var nanay_sprite: AnimatedSprite2D = $NanayBox/NanaySprite
-		if nanay_sprite.animation != target_anim:
-			nanay_sprite.play(target_anim)
-			# quick bounce on phase change, then back to normal size
-			nanay_sprite.scale = NANAY_BASE_SCALE * 1.06
-			create_tween().tween_property(nanay_sprite, "scale", NANAY_BASE_SCALE, 0.2).set_trans(Tween.TRANS_BACK)
 
-		
 	if not state.is_game_over and bgm_player and bgm_player.stream != target_bgm:
 		bgm_player.stream = target_bgm
 		bgm_player.play()
 
-			
 func trigger_end_game(won: bool):
 	if state.is_game_over:
 		return
@@ -398,32 +315,14 @@ func trigger_end_game(won: bool):
 	for c in get_children():
 		if c is Area2D: c.queue_free()
 
-	var time_str := str(snappedf(state.run_time, 0.1)) + "s"
-	end_stats.text = "TIME: " + time_str + "\nSCORE: " + str(state.score) + "\nBEST: " + str(GameSettings.best_score)
 	if won:
 		effects.trigger_juice_effect(1.22, 0.15, 0.65)
 		win_sound.play()
 		background.color = Color("#0d2618")
-		nanay_box.modulate = Color.WHITE
+		hud.reset_nanay_tint()
 		effects.spawn_burst(player.position, Color("#fcd116"), 28)
-		dialogue_label.text = "SUCCESSFULLY ESCAPED FROM NANAY'S SERMON!"
-		end_title.text = "YOU ESCAPED!"
-		end_title.add_theme_color_override("font_color", Color("#fcd116"))
+		dialogue.say("SUCCESSFULLY ESCAPED FROM NANAY'S SERMON!", 0.0, false)
 	else:
-		dialogue_label.text = "YOU ARE GROUNDED!"
-		end_title.text = "YOU ARE GROUNDED!"
-		end_title.add_theme_color_override("font_color", Color("#ce1126"))
+		dialogue.say("YOU ARE GROUNDED!", 0.0, false)
 
-	# wait a bit so mashing space doesn't skip the screen
-	await get_tree().create_timer(0.8, true, false, true).timeout
-	end_panel.visible = true
-	retry_btn.grab_focus()
-
-func update_player_animation(dir: Vector2) -> void:
-	if dir != Vector2.ZERO:
-		if abs(dir.x) > abs(dir.y):
-			$Player/PlayerSprite.play("walkleft" if dir.x < 0 else "walkright")
-		else:
-			$Player/PlayerSprite.play("walkdown" if dir.y > 0 else "walkup")
-	else:
-		$Player/PlayerSprite.play("idle")
+	end_screen.show_result(won, state.run_time, state.score, GameSettings.best_score)

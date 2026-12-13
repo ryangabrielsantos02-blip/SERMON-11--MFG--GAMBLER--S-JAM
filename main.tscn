@@ -22,6 +22,9 @@
 [ext_resource type="Texture2D" uid="uid://d1dcq16qb8h15" path="res://art/ui/heart.png" id="9_vivmo"]
 [ext_resource type="Script" uid="uid://bg03ft47581jm" path="res://tutorial_windows.gd" id="21_getpj"]
 [ext_resource type="Script" uid="uid://b66y6bqysa0x1" path="res://pause_window.gd" id="22_ryguw"]
+[ext_resource type="AudioStream" uid="uid://dc527e2gjsmj8" path="res://audio/nanay_blip_1.ogg" id="23_0odxb"]
+[ext_resource type="AudioStream" uid="uid://byu5c1tpwornu" path="res://audio/nanay_blip_2.ogg" id="24_lswn8"]
+[ext_resource type="AudioStream" uid="uid://c1hkea8c1a1h6" path="res://audio/nanay_blip_3.ogg" id="25_a6jrf"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ycdy4"]
 texture = ExtResource("2_w48qg")
@@ -331,6 +334,12 @@ animations = [{
 "name": &"full",
 "speed": 6.0
 }]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_xuqvo"]
+streams_count = 3
+stream_0/stream = ExtResource("23_0odxb")
+stream_1/stream = ExtResource("24_lswn8")
+stream_2/stream = ExtResource("25_a6jrf")
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_82xsv"]
 bg_color = Color(0.09411765, 0.06666667, 0.0627451, 0.9607843)
@@ -706,6 +715,10 @@ stream = ExtResource("6_4c57u")
 
 [node name="BGMPlayer" type="AudioStreamPlayer" parent="." unique_id=414108891]
 volume_db = -6.0
+
+[node name="NanayVoice" type="AudioStreamPlayer" parent="." unique_id=1728225293]
+stream = SubResource("AudioStreamRandomizer_xuqvo")
+volume_db = 8.847
 
 [node name="EndPanel" type="Panel" parent="." unique_id=2029334913]
 visible = false
