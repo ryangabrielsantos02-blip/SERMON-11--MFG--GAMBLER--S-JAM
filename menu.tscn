@@ -283,6 +283,7 @@ offset_right = 52.0
 offset_bottom = 18.0
 
 [node name="PlayButton" type="Button" parent="." unique_id=1475490507]
+visible = false
 layout_mode = 0
 offset_left = 230.0
 offset_top = 175.0
@@ -300,6 +301,7 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_ytr4m")
 text = " PLAY"
 
 [node name="QuitButton" type="Button" parent="." unique_id=1169392207]
+visible = false
 layout_mode = 0
 offset_left = 230.0
 offset_top = 217.0
@@ -317,6 +319,7 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_ytr4m")
 text = "QUIT"
 
 [node name="StatsLabel" type="Label" parent="." unique_id=1318155635]
+visible = false
 layout_mode = 0
 offset_left = 216.0
 offset_top = 148.0
